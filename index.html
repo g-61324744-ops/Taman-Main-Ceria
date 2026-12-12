@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taman Main Ceria Tahun 1</title>
+<meta name="claude:search" content="Permainan interaktif Tahun 1 Kurikulum Persekolahan 2027 untuk enam mata pelajaran: Bahasa Melayu, Bahasa Inggeris, Matematik, Pendidikan Islam, Pendidikan Jasmani serta Alam dan Manusia. Murid memilih subjek di sebuah taman permainan bergambar, menjawab soalan bergambar dengan arahan suara dan mengumpul bintang. Dwibahasa BM/EN, tetapan suara guru dengan pilihan ElevenLabs, dan boleh dipasang sebagai aplikasi luar talian. Grafik SVG berkilat, sesuai untuk TV kelas dan tablet.">
+<meta name="theme-color" content="#38bdf8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: riang, mesra, suara guru Tahun 1 yang memberi semangat
+   IDEA: sebuah taman permainan sebenar; setiap subjek ialah satu "stesen" di taman
+   PICTURE: pemandangan taman berlapis (langit, bukit, pokok, gelongsor, buaian) dan sprite SVG berkilat
+   COLOUR and TYPE: biru langit, hijau rumput, kuning matahari; setiap subjek ada warna sendiri; Fredoka + Amiri (jawi/hijaiyah)
+   LAYOUT: tajuk kecil, grid stesen subjek, papan permainan kaca di tengah taman */
+:root{color-scheme:light;--ink:#1e293b;--mut:#475569;--card:rgba(255,255,255,.86);--ok:#16a34a;--no:#dc2626}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:18px/1.4 Fredoka,"Baloo 2",system-ui,sans-serif;overflow-x:clip;min-height:100vh;background:#bae6fd}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid #0ea5e9;outline-offset:3px}
+.ar{font-family:Amiri,"Noto Naskh Arabic","Scheherazade New",serif;direction:rtl}
+.ic{width:100%;height:100%;display:block;overflow:visible}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+.cloud{animation:drift 90s linear infinite}
+.cloud.b{animation-duration:130s;animation-delay:-40s}
+@keyframes drift{from{transform:translateX(-300px)}to{transform:translateX(1900px)}}
+.swing{transform-origin:1290px 520px;animation:sw 3.2s ease-in-out infinite alternate}
+@keyframes sw{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+</style>
+<svg id="bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+ <defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset=".55" stop-color="#bae6fd"/><stop offset="1" stop-color="#fef9c3"/></linearGradient>
+  <radialGradient id="sunglow"><stop offset="0" stop-color="#fff7ae" stop-opacity=".95"/><stop offset=".35" stop-color="#fde047" stop-opacity=".5"/><stop offset="1" stop-color="#fde047" stop-opacity="0"/></radialGradient>
+  <radialGradient id="sunb" cx=".4" cy=".35"><stop offset="0" stop-color="#fffbe0"/><stop offset=".6" stop-color="#fde047"/><stop offset="1" stop-color="#f59e0b"/></radialGradient>
+  <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bbf7d0"/><stop offset="1" stop-color="#4ade80"/></linearGradient>
+  <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86efac"/><stop offset="1" stop-color="#22c55e"/></linearGradient>
+  <linearGradient id="h3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#15803d"/></linearGradient>
+  <radialGradient id="cl" cx=".45" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".75" stop-color="#f8fafc"/><stop offset="1" stop-color="#dbeafe"/></radialGradient>
+  <radialGradient id="tr" cx=".35" cy=".3"><stop offset="0" stop-color="#86efac"/><stop offset=".6" stop-color="#22c55e"/><stop offset="1" stop-color="#166534"/></radialGradient>
+  <linearGradient id="trk" x1="0" x2="1"><stop offset="0" stop-color="#a16207"/><stop offset=".5" stop-color="#ca8a04"/><stop offset="1" stop-color="#713f12"/></linearGradient>
+  <linearGradient id="sl" x1="0" x2="1"><stop offset="0" stop-color="#fca5a5"/><stop offset=".5" stop-color="#ef4444"/><stop offset="1" stop-color="#b91c1c"/></linearGradient>
+  <linearGradient id="path" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#d6a24a"/></linearGradient>
+  <g id="tree"><ellipse cx="0" cy="4" rx="55" ry="10" fill="#14532d" opacity=".25"/><rect x="-9" y="-70" width="18" height="74" rx="6" fill="url(#trk)"/><circle cx="-28" cy="-88" r="40" fill="url(#tr)"/><circle cx="26" cy="-92" r="42" fill="url(#tr)"/><circle cx="0" cy="-128" r="46" fill="url(#tr)"/><circle cx="-14" cy="-140" r="12" fill="#fff" opacity=".25"/></g>
+  <g id="cld"><ellipse cx="0" cy="0" rx="70" ry="34" fill="url(#cl)"/><ellipse cx="-55" cy="12" rx="48" ry="26" fill="url(#cl)"/><ellipse cx="58" cy="10" rx="52" ry="28" fill="url(#cl)"/><ellipse cx="10" cy="-26" rx="44" ry="32" fill="url(#cl)"/></g>
+ </defs>
+ <rect width="1600" height="900" fill="url(#sky)"/>
+ <circle cx="1360" cy="150" r="230" fill="url(#sunglow)"/>
+ <circle cx="1360" cy="150" r="68" fill="url(#sunb)"/>
+ <g class="cloud"><use href="#cld" x="200" y="140"/><use href="#cld" x="900" y="90" transform="scale(.8)"/></g>
+ <g class="cloud b"><use href="#cld" x="500" y="230" transform="scale(.65)"/><use href="#cld" x="1500" y="260" transform="scale(.7)"/></g>
+ <path d="M0 560 C200 470 380 500 560 540 C760 480 960 450 1160 520 C1340 470 1480 500 1600 540 V900 H0Z" fill="url(#h1)"/>
+ <path d="M0 640 C220 580 420 600 640 630 C880 590 1100 600 1320 640 C1440 620 1540 630 1600 640 V900 H0Z" fill="url(#h2)"/>
+ <use href="#tree" x="120" y="650"/><use href="#tree" x="1500" y="660" transform="scale(1)"/><use href="#tree" x="760" y="610" />
+ <!-- slide -->
+ <g transform="translate(250 560)">
+  <rect x="0" y="0" width="12" height="130" rx="5" fill="#64748b"/><rect x="50" y="0" width="12" height="130" rx="5" fill="#475569"/>
+  <g stroke="#94a3b8" stroke-width="6" stroke-linecap="round"><path d="M6 30H56M6 60H56M6 90H56M6 120H56"/></g>
+  <rect x="-8" y="-12" width="78" height="16" rx="6" fill="#facc15"/>
+  <path d="M62 -2 C120 10 150 120 220 128 L224 144 C140 140 110 40 60 22Z" fill="url(#sl)"/>
+ </g>
+ <!-- swing -->
+ <g>
+  <path d="M1180 690 L1240 520 L1340 520 L1400 690" fill="none" stroke="#2563eb" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M1230 520 H1350" stroke="#1d4ed8" stroke-width="14" stroke-linecap="round"/>
+  <g class="swing"><path d="M1272 520 V620 M1308 520 V620" stroke="#64748b" stroke-width="4"/><rect x="1262" y="616" width="56" height="12" rx="5" fill="#f97316"/></g>
+ </g>
+ <path d="M0 760 C260 700 520 720 800 740 C1080 720 1360 700 1600 740 V900 H0Z" fill="url(#h3)"/>
+ <path d="M640 900 C700 820 760 780 820 760 C860 780 920 820 980 900Z" fill="url(#path)" opacity=".9"/>
+ <g fill="#fff" opacity=".9"><circle cx="90" cy="820" r="6"/><circle cx="330" cy="790" r="5"/><circle cx="1180" cy="810" r="6"/><circle cx="1450" cy="790" r="5"/></g>
+ <g fill="#f472b6"><circle cx="110" cy="840" r="6"/><circle cx="1210" cy="840" r="6"/><circle cx="520" cy="820" r="5"/></g>
+ <g fill="#facc15"><circle cx="380" cy="830" r="6"/><circle cx="1400" cy="830" r="6"/><circle cx="1000" cy="850" r="5"/></g>
+</svg>
+
+<style>
+.top{max-width:1180px;margin:0 auto;padding:14px max(3vw,12px) 4px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo svg{width:54px;height:54px;flex:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.2))}
+.logo h1{margin:0;font-size:clamp(26px,4.4vw,42px);line-height:1;font-weight:700;color:#fff;text-shadow:0 3px 0 #0369a1,0 6px 14px rgba(3,105,161,.4)}
+.logo small{display:block;font-size:15px;font-weight:600;color:#075985;text-shadow:none;margin-top:4px}
+.pill{display:flex;align-items:center;gap:6px;background:var(--card);backdrop-filter:blur(8px);border-radius:999px;padding:6px 14px 6px 8px;font-weight:700;font-size:20px;box-shadow:0 4px 14px rgba(15,23,42,.15)}
+.pill svg{width:30px;height:30px}
+.rbtn{border:0;width:48px;height:48px;border-radius:50%;background:var(--card);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(15,23,42,.15);display:grid;place-items:center;flex:none}
+.rbtn svg{width:26px;height:26px}
+.rbtn[aria-pressed=false]{opacity:.5}
+.langs{display:flex;background:var(--card);backdrop-filter:blur(8px);border-radius:999px;padding:4px;box-shadow:0 4px 14px rgba(15,23,42,.15)}
+.langs button{border:0;background:none;border-radius:999px;padding:6px 12px;font-weight:700;font-size:17px;min-height:40px;min-width:48px}
+.langs button[aria-pressed=true]{background:#0ea5e9;color:#fff}
+.inst{border:0;border-radius:999px;background:radial-gradient(circle at 35% 25%,#fde68a,#f59e0b 60%,#b45309);color:#fff;font-weight:700;padding:8px 16px;min-height:44px;box-shadow:0 4px 0 #92400e}
+.inst[hidden]{display:none}
+@media(max-width:600px){.logo small{display:none}.top{gap:8px}}
+</style>
+<header class="top">
+ <div class="logo"><svg viewBox="0 0 100 100"><use href="#i-star"/></svg><h1>Taman Main Ceria<small data-t="sub">Tahun 1 · Kurikulum Persekolahan 2027</small></h1></div>
+ <button class="inst" id="inst" hidden data-t="install">Pasang aplikasi</button>
+ <div class="langs" id="langs" role="group" aria-label="Bahasa / Language"><button data-g="ms" aria-pressed="true">BM</button><button data-g="en" aria-pressed="false">EN</button></div>
+ <div class="pill" aria-live="polite"><svg viewBox="0 0 100 100"><use href="#i-star"/></svg><span id="total">0</span></div>
+ <button class="rbtn" id="gear" data-ta="st_open" aria-label="Tetapan suara"><svg viewBox="0 0 24 24" fill="#0f172a"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg></button>
+ <button class="rbtn" id="mute" aria-pressed="true" data-ta="mute" aria-label="Suara hidup/mati"><svg viewBox="0 0 24 24" fill="#0f172a"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button>
+</header>
+
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:8px max(3vw,12px) 40px}
+.view{display:none}.view.on{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+.lead{margin:6px 0 14px;font-size:clamp(18px,2.4vw,22px);font-weight:600;color:#0c4a6e;background:var(--card);display:inline-block;padding:6px 16px;border-radius:999px;backdrop-filter:blur(6px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:clamp(12px,2vw,20px)}
+.sub{border:0;border-radius:30px;padding:14px 14px 16px;color:#fff;text-align:left;position:relative;overflow:hidden;min-height:200px;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 8px 0 var(--d),0 16px 30px rgba(15,23,42,.25);background:radial-gradient(120% 90% at 20% 0%,var(--l),var(--c) 55%,var(--d));transition:transform .15s}
+.sub:hover{transform:translateY(-4px)}.sub:active{transform:translateY(4px);box-shadow:0 3px 0 var(--d)}
+.sub .art{position:absolute;right:-4px;top:-4px;width:46%;aspect-ratio:1;filter:drop-shadow(0 8px 10px rgba(0,0,0,.25))}
+.sub .art::before{content:"";position:absolute;inset:10%;border-radius:50%;background:rgba(255,255,255,.28)}
+.sub .art svg{position:relative}
+.sub b,.sub span,.sub .meter{position:relative;z-index:1}.sub b{font-size:clamp(23px,2.6vw,28px);line-height:1.05;text-shadow:0 2px 0 rgba(0,0,0,.18);max-width:70%}
+.sub span{font-size:15px;font-weight:600;opacity:.95;margin-top:4px}
+.meter{height:10px;border-radius:9px;background:rgba(255,255,255,.35);margin-top:10px;overflow:hidden}.meter i{display:block;height:100%;background:#fff;border-radius:9px}
+</style>
+<main class="wrap">
+<section class="view on" id="home">
+ <p class="lead" data-t="lead">Pilih stesen di taman dan mula bermain!</p>
+ <div class="grid" id="subs"></div>
+</section>
+
+<style>
+.bar{display:flex;align-items:center;gap:12px;margin:4px 0 14px;flex-wrap:wrap}
+.back{border:0;border-radius:999px;background:var(--card);backdrop-filter:blur(8px);padding:8px 18px 8px 12px;font-weight:700;font-size:18px;box-shadow:0 4px 0 rgba(15,23,42,.18);display:flex;align-items:center;gap:6px;min-height:48px}
+.ttl{font-size:clamp(24px,3.4vw,34px);font-weight:700;margin:0;color:#fff;text-shadow:0 3px 0 var(--d,#0369a1),0 6px 14px rgba(0,0,0,.25);line-height:1.05}
+.act{border:0;border-radius:26px;background:var(--card);backdrop-filter:blur(8px);padding:12px;display:grid;grid-template-columns:88px 1fr;gap:12px;align-items:center;text-align:left;box-shadow:0 6px 0 var(--d),0 12px 24px rgba(15,23,42,.15);transition:transform .15s;min-height:112px}
+.act:hover{transform:translateY(-3px)}
+.act .ib{width:88px;height:88px;border-radius:22px;background:radial-gradient(circle at 30% 25%,#fff,var(--l));padding:8px}
+.act b{display:block;font-size:22px;line-height:1.1}
+.act small{display:block;font-size:14px;color:var(--mut);margin-top:3px;line-height:1.25}
+.act .st{display:flex;gap:2px;margin-top:6px}.act .st svg{width:20px;height:20px}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--d);background:var(--l);border-radius:8px;padding:1px 7px;margin-top:5px}
+</style>
+<section class="view" id="subj">
+ <div class="bar"><button class="back" data-go="home" data-t="park">◀ Taman</button><h2 class="ttl" id="sname"></h2></div>
+ <p class="lead" id="only" hidden></p>
+ <div class="grid" id="acts"></div>
+</section>
+
+<style>
+.board{background:var(--card);backdrop-filter:blur(10px);border-radius:32px;padding:clamp(14px,2.6vw,26px);box-shadow:0 10px 0 var(--d,#0369a1),0 20px 40px rgba(15,23,42,.2);position:relative;overflow:hidden}
+.ask{display:flex;align-items:center;gap:12px;justify-content:center;text-align:center}
+.ask p{margin:0;font-size:clamp(22px,3.4vw,34px);font-weight:700;line-height:1.15;text-wrap:balance}
+.say{border:0;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fca5a5,#ef4444 60%,#b91c1c);box-shadow:0 5px 0 #991b1b;display:grid;place-items:center;flex:none}
+.say:active{transform:translateY(3px);box-shadow:0 2px 0 #991b1b}
+.vis{margin:14px auto 0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px;max-width:900px}
+.vis:empty{display:none}
+.big{width:clamp(130px,24vw,210px);aspect-ratio:1;animation:pop .45s backwards;filter:drop-shadow(0 10px 10px rgba(15,23,42,.18))}
+.mini{width:clamp(38px,6.5vw,58px);aspect-ratio:1;animation:pop .35s backwards}
+.scene{width:min(100%,520px);aspect-ratio:3/2;filter:drop-shadow(0 8px 10px rgba(15,23,42,.15))}
+.word{font-size:clamp(40px,7vw,68px);font-weight:700;letter-spacing:.04em;color:#0f172a}
+.word u{text-decoration:none;display:inline-block;min-width:1.5em;border-bottom:6px solid #f97316;color:#f97316}
+.sent{font-size:clamp(30px,5vw,48px);font-weight:700}
+.glyph{font-size:clamp(90px,16vw,150px);line-height:1.3;background:radial-gradient(circle at 30% 25%,#fff,#fef3c7);border-radius:32px;padding:0 .35em;box-shadow:inset 0 -6px 0 #fcd34d,0 10px 20px rgba(0,0,0,.12);color:#065f46}
+.grp{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:300px;padding:10px;border-radius:22px;background:rgba(255,255,255,.7)}
+.op{font-size:clamp(40px,6vw,60px);font-weight:700;color:#0f172a}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:clamp(10px,1.8vw,16px);margin-top:18px}
+.opt{border:0;border-radius:24px;background:#fff;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 6px 0 #cbd5e1,0 10px 18px rgba(15,23,42,.08);font-size:clamp(22px,3vw,30px);font-weight:700;color:#0f172a;padding:10px;transition:transform .12s;line-height:1.15}
+.opt .oi{width:clamp(70px,11vw,110px);aspect-ratio:1}
+.opt .oi.w{width:clamp(110px,17vw,170px);aspect-ratio:16/9}
+.opt small{font-size:17px;font-weight:600;color:var(--mut)}
+.opt.txt{font-size:clamp(19px,2.4vw,24px)}
+.opt.ar{font-size:clamp(44px,7vw,64px);line-height:1.4}
+.opt:active{transform:translateY(4px);box-shadow:0 2px 0 #cbd5e1}
+.opt.ok{background:#dcfce7;box-shadow:0 6px 0 #22c55e;animation:bounce .5s}
+.opt.no{animation:shake .45s;background:#fee2e2}
+.opt.used{visibility:hidden}
+@keyframes bounce{40%{transform:scale(1.1)}}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.slots{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.slot{min-width:96px;min-height:84px;border-radius:20px;border:4px dashed #94a3b8;display:grid;place-items:center;font-size:clamp(26px,4vw,36px);font-weight:700;background:rgba(255,255,255,.6);padding:6px 10px}
+.slot.f{border:4px solid #22c55e;background:#dcfce7;animation:pop .3s}
+.slot .oi{width:64px;height:64px}
+.msg{text-align:center;font-size:22px;font-weight:700;min-height:34px;margin-top:12px}
+.msg.g{color:var(--ok)}.msg.r{color:var(--no)}
+.prog{display:flex;justify-content:center;gap:8px;margin-top:6px}
+.prog svg{width:38px;height:38px;opacity:.22;transition:opacity .3s,transform .3s;filter:grayscale(1)}
+.prog svg.on{opacity:1;transform:scale(1.15);filter:none}
+.win{position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,#fffbeb,#fef3c7);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;z-index:2}
+.win.show{display:flex}
+.win h3{margin:0;font-size:clamp(34px,6vw,52px);line-height:1.05}
+.win p{margin:0;font-size:21px}
+.win .bs{display:flex;gap:6px}.win .bs svg{width:clamp(44px,9vw,72px);height:clamp(44px,9vw,72px);animation:pop .5s backwards}
+.btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.go{border:0;border-radius:999px;background:radial-gradient(circle at 35% 25%,#86efac,#22c55e 60%,#15803d);color:#fff;font-weight:700;font-size:24px;padding:10px 30px;box-shadow:0 6px 0 #166534;min-height:58px}
+.go.alt{background:#fff;color:#0f172a;box-shadow:0 6px 0 #cbd5e1}
+#conf{position:absolute;inset:0;pointer-events:none;z-index:3;width:100%;height:100%}
+.note{text-align:center;font-size:15px;margin:14px auto 0;color:#0c4a6e;background:var(--card);border-radius:14px;padding:6px 12px;max-width:640px}
+@media(max-width:600px){.opt{min-height:84px}.ask p{font-size:21px}.say{width:50px;height:50px}}
+</style>
+<section class="view" id="game">
+ <div class="bar"><button class="back" data-go="subj" data-t="acts">◀ Aktiviti</button><h2 class="ttl" id="gname"></h2></div>
+ <div class="board" id="board">
+  <div class="ask"><p id="q"></p><button class="say" id="say" data-ta="hear" aria-label="Dengar arahan"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button></div>
+  <div class="vis" id="vis"></div>
+  <div class="slots" id="slots"></div>
+  <div class="opts" id="opts"></div>
+  <div class="msg" id="msg" aria-live="polite"></div>
+  <div class="prog" id="prog"></div>
+  <div class="win" id="win">
+   <div class="bs" id="bs"></div>
+   <h3 id="wt">Hebat! Syabas!</h3>
+   <p id="wp"></p>
+   <div class="btns"><button class="go" id="again" data-t="again">Main lagi</button><button class="go alt" data-go="subj" data-t="other">Aktiviti lain</button></div>
+  </div>
+  <canvas id="conf"></canvas>
+ </div>
+ <p class="note" id="sp"></p>
+</section>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:flex-start;justify-content:center;z-index:40;overflow:auto;padding:20px 12px}
+.modal.show{display:flex}
+.panel{background:#fff;border-radius:26px;max-width:660px;width:100%;padding:clamp(14px,3vw,24px);font-size:17px;box-shadow:0 10px 0 #0369a1,0 20px 40px rgba(0,0,0,.3)}
+.panel h2{margin:0 0 6px;font-size:clamp(24px,4vw,30px);line-height:1.1}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.row>label.f{font-weight:700;flex:1 1 100%}
+.panel select,.panel input[type=text],.panel input[type=password]{font:inherit;font-size:16px;padding:8px 10px;border-radius:12px;border:2px solid #94a3b8;background:#fff;color:#0f172a;min-height:44px;flex:1 1 220px}
+.panel input[type=checkbox]{width:22px;height:22px;vertical-align:middle}
+.sbtn{border:0;border-radius:12px;background:#0ea5e9;color:#fff;font-weight:700;padding:8px 16px;min-height:44px}
+.sbtn.g{background:#16a34a}.sbtn.o{background:#ea580c}.sbtn.r{background:#dc2626}
+.elbox{border:3px dashed #cbd5e1;border-radius:16px;padding:12px;margin-top:14px}
+.nota{display:block;font-size:14px;color:#475569;line-height:1.45;margin-top:6px}
+#elMsg{font-weight:700;color:#b91c1c;min-height:20px}
+</style>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="stTitle"><div class="panel">
+ <h2 id="stTitle" data-t="st_title"></h2>
+ <div class="row"><label class="f" for="dvMs" data-t="st_devms"></label><select id="dvMs"></select><button class="sbtn" data-test="ms" data-t="st_test"></button></div>
+ <div class="row"><label class="f" for="dvEn" data-t="st_deven"></label><select id="dvEn"></select><button class="sbtn" data-test="en" data-t="st_test"></button></div>
+ <div class="row"><label class="f" for="rate" data-t="st_rate"></label><select id="rate"><option value="0.75" data-t="st_slow"></option><option value="0.9" data-t="st_mid"></option><option value="1" data-t="st_norm"></option></select></div>
+ <small class="nota" data-t="st_devnote"></small>
+ <div class="elbox">
+  <div class="row"><b data-t="st_el"></b></div>
+  <div class="row"><label><input type="checkbox" id="elOn"> <span data-t="st_elon"></span></label></div>
+  <div class="row"><input id="elKey" type="password" autocomplete="off" data-tp="st_key"><button class="sbtn" id="elLoad" data-t="st_load"></button></div>
+  <div class="row"><select id="elVoice"><option value="" data-t="st_pick"></option></select><input id="elVoiceId" type="text" autocomplete="off" data-tp="st_vid"></div>
+  <div class="row"><label class="f" for="elModel" data-t="st_model"></label><select id="elModel"><option value="eleven_multilingual_v2">Multilingual v2</option><option value="eleven_flash_v2_5">Flash v2.5</option><option value="eleven_turbo_v2_5">Turbo v2.5</option></select></div>
+  <div class="row"><button class="sbtn g" id="elTest" data-t="st_eltest"></button><button class="sbtn o" id="elPre" data-t="st_pre"></button></div>
+  <small class="nota" id="elMsg" aria-live="polite"></small>
+  <small class="nota" data-t="st_elnote"></small>
+ </div>
+ <small class="nota" data-t="st_help" style="margin-top:12px"></small>
+ <small class="nota" data-t="st_ios"></small>
+ <div class="row" style="justify-content:flex-end"><button class="sbtn r" id="stClose" data-t="st_close"></button></div>
+</div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" id="sprite"><defs id="defs"></defs></svg>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sample=(a,n)=>shuffle(a).slice(0,n);
+
+/* ---------- warna & gradien ---------- */
+const PAL={red:['#ffb0b0','#ef4444','#991b1b'],orange:['#ffd3a3','#fb923c','#c2410c'],yellow:['#fff7c2','#facc15','#b45309'],green:['#bbf7d0','#22c55e','#166534'],blue:['#bfdbfe','#3b82f6','#1e40af'],sky:['#f0f9ff','#7dd3fc','#0284c7'],purple:['#e9d5ff','#a855f7','#6b21a8'],pink:['#fce7f3','#f472b6','#9d174d'],brown:['#e8c39e','#a16207','#5b3410'],wood:['#f3d6a8','#c88a4a','#7c4a1e'],grey:['#f8fafc','#94a3b8','#334155'],white:['#ffffff','#f1f5f9','#b8c4d4'],skin:['#ffe6cc','#f2b48a','#c07850'],dark:['#94a3b8','#334155','#0b1220'],gold:['#fff6c4','#f5c542','#a16207'],teal:['#ccfbf1','#14b8a6','#115e59'],silver:['#ffffff','#cbd5e1','#64748b']};
+let defs='<radialGradient id="shade" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient>';
+for(const [k,[l,m,d]] of Object.entries(PAL)){defs+=`<radialGradient id="r-${k}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${l}"/><stop offset=".55" stop-color="${m}"/><stop offset="1" stop-color="${d}"/></radialGradient><linearGradient id="l-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${l}"/><stop offset=".5" stop-color="${m}"/><stop offset="1" stop-color="${d}"/></linearGradient>`}
+const F=c=>`url(#r-${c})`,L=c=>`url(#l-${c})`;
+const SH=(rx=30,cy=93,cx=50)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="5" fill="#0f172a" opacity=".14"/>`;
+const HL=(cx,cy,rx,ry,rot=0,o=.55)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff" opacity="${o}" transform="rotate(${rot} ${cx} ${cy})"/>`;
+const EYE=(x,y,r=4)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#111827"/><circle cx="${x+r*.35}" cy="${y-r*.4}" r="${r*.4}" fill="#fff"/>`;
+const SK='stroke="#0f172a" stroke-opacity=".18" stroke-width="1.5"';
+
+/* ---------- ikon (viewBox 100) ---------- */
+const I={
+star:`<path d="M50 6l13 28 30 4-22 21 6 30-27-15-27 15 6-30L7 38l30-4z" fill="${F('gold')}" stroke="#b45309" stroke-width="3" stroke-linejoin="round"/><path d="M36 33l9-17" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>`,
+apple:`${SH(28)}<path d="M50 30C38 20 16 24 16 50c0 22 16 40 28 40 3 0 6-2 6-2s3 2 6 2c12 0 28-18 28-40 0-26-22-30-34-20z" fill="${F('red')}"/><path d="M50 30c0-8 2-14 6-18" stroke="#713f12" stroke-width="4.5" stroke-linecap="round" fill="none"/><path d="M55 20c8-12 22-11 25-6-6 9-17 11-25 6z" fill="${F('green')}"/>${HL(32,46,6,12,20)}`,
+ball:`${SH(30)}<circle cx="50" cy="52" r="36" fill="${F('white')}"/><path d="M50 16C34 30 34 74 50 88 41 70 41 34 50 16z" fill="${F('red')}"/><path d="M50 16c16 14 16 58 0 72 9-18 9-54 0-72z" fill="${F('blue')}"/><path d="M16 44c10-2 22 2 28-8-12-2-22 0-28 8zM84 44c-10-2-22 2-28-8 12-2 22 0 28 8z" fill="${F('yellow')}"/><circle cx="50" cy="52" r="36" fill="url(#shade)"/>`,
+cat:`${SH(30)}<path d="M74 82c14-2 16-18 8-26" stroke="${F('orange')}" stroke-width="8" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="76" rx="24" ry="17" fill="${F('orange')}"/><path d="M30 34 27 10 46 24zM70 34l3-24-19 14z" fill="${F('orange')}"/><path d="M32 28 31 16 41 24zM68 28l1-12-10 8z" fill="#f9a8d4"/><circle cx="50" cy="44" r="24" fill="${F('orange')}"/><path d="M44 22l2 8M50 21v8M56 22l-2 8" stroke="#c2410c" stroke-width="3" stroke-linecap="round"/>${EYE(41,42,4.5)}${EYE(59,42,4.5)}<path d="M47 50h6l-3 4z" fill="#ec4899"/><path d="M44 57q6 4 12 0" stroke="#7c2d12" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M36 52 22 49M36 56l-14 2M64 52l14-3M64 56l14 2" stroke="#7c2d12" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="50" cy="80" rx="10" ry="8" fill="#fff7ed" opacity=".8"/>`,
+dog:`${SH(30)}<ellipse cx="50" cy="78" rx="24" ry="15" fill="${F('wood')}"/><circle cx="50" cy="46" r="24" fill="${F('wood')}"/><ellipse cx="27" cy="46" rx="9" ry="18" fill="${F('brown')}" transform="rotate(18 27 46)"/><ellipse cx="73" cy="46" rx="9" ry="18" fill="${F('brown')}" transform="rotate(-18 73 46)"/><ellipse cx="50" cy="56" rx="13" ry="10" fill="#fff7ed"/>${EYE(41,42,4)}${EYE(59,42,4)}<ellipse cx="50" cy="51" rx="5" ry="3.6" fill="#111827"/><path d="M45 59q5 3 10 0" stroke="#5b3410" stroke-width="2" fill="none"/><path d="M48 60h5v6a2.5 2.5 0 0 1-5 0z" fill="#f472b6"/>`,
+fish:`${SH(32)}<path d="M72 50 92 32 88 50l4 18z" fill="${F('sky')}"/><ellipse cx="46" cy="50" rx="32" ry="21" fill="${F('blue')}"/><path d="M40 32c8 4 12 10 6 14z" fill="${F('sky')}"/><path d="M50 40q6 10 0 20M60 38q6 12 0 24" stroke="#bfdbfe" stroke-width="2.5" fill="none"/>${EYE(28,46,5)}<path d="M15 56q5 3 9 1" stroke="#1e3a8a" stroke-width="2" fill="none"/>${HL(40,38,12,4,-10,.5)}`,
+car:`${SH(40,86)}<path d="M10 62q0-12 14-14l10-15q3-4 9-4h20q6 0 10 5l10 14q12 2 12 14v6q0 3-3 3H13q-3 0-3-3z" fill="${F('red')}"/><path d="M37 35h12v13H28zM53 35h11q3 0 5 3l7 10H53z" fill="${L('sky')}"/><circle cx="30" cy="72" r="11" fill="${F('dark')}"/><circle cx="30" cy="72" r="4.5" fill="#cbd5e1"/><circle cx="72" cy="72" r="11" fill="${F('dark')}"/><circle cx="72" cy="72" r="4.5" fill="#cbd5e1"/><ellipse cx="86" cy="56" rx="4" ry="3" fill="#fde047"/>${HL(40,52,20,2.5,0,.45)}`,
+bus:`${SH(42,88)}<rect x="8" y="22" width="84" height="54" rx="10" fill="${L('yellow')}"/><rect x="14" y="30" width="16" height="16" rx="3" fill="${L('sky')}"/><rect x="34" y="30" width="16" height="16" rx="3" fill="${L('sky')}"/><rect x="54" y="30" width="16" height="16" rx="3" fill="${L('sky')}"/><rect x="74" y="30" width="12" height="30" rx="3" fill="${L('sky')}"/><rect x="8" y="54" width="62" height="6" fill="#ea580c"/><circle cx="26" cy="78" r="9" fill="${F('dark')}"/><circle cx="70" cy="78" r="9" fill="${F('dark')}"/><circle cx="26" cy="78" r="3.5" fill="#cbd5e1"/><circle cx="70" cy="78" r="3.5" fill="#cbd5e1"/>`,
+book:`${SH(38,88)}<path d="M8 30q20-8 42 0 22-8 42 0v52q-20-8-42 0-22-8-42 0z" fill="${L('blue')}"/><path d="M12 28q18-8 38 2v48q-18-8-38-2z" fill="${L('white')}"/><path d="M88 28q-18-8-38 2v48q18-8 38-2z" fill="${L('white')}"/><path d="M18 40q12-4 26 0M18 50q12-4 26 0M18 60q12-4 26 0M56 40q12-4 26 0M56 50q12-4 26 0M56 60q12-4 26 0" stroke="#94a3b8" stroke-width="2.4" fill="none"/>`,
+flower:`${SH(20)}<path d="M50 55v38" stroke="#16a34a" stroke-width="5" stroke-linecap="round"/><path d="M50 78c-6-10-20-10-22-6 6 8 16 10 22 6zM50 72c6-10 20-10 22-6-6 8-16 10-22 6z" fill="${F('green')}"/>${[0,60,120,180,240,300].map(a=>`<ellipse cx="50" cy="22" rx="10" ry="15" fill="${F('pink')}" transform="rotate(${a} 50 38)"/>`).join('')}<circle cx="50" cy="38" r="10" fill="${F('yellow')}"/>`,
+house:`${SH(40)}<rect x="22" y="46" width="56" height="44" rx="3" fill="${L('yellow')}"/><path d="M12 50 50 16l38 34z" fill="${F('red')}" stroke-linejoin="round"/><rect x="43" y="62" width="15" height="28" rx="3" fill="${L('wood')}"/><rect x="28" y="56" width="11" height="11" rx="2" fill="${L('sky')}"/><rect x="62" y="56" width="11" height="11" rx="2" fill="${L('sky')}"/><circle cx="55" cy="77" r="1.6" fill="#fde047"/>`,
+hat:`${SH(40,84)}<ellipse cx="50" cy="66" rx="44" ry="14" fill="${F('yellow')}"/><path d="M26 64c0-30 48-30 48 0z" fill="${F('yellow')}"/><path d="M26 58q24 8 48 0v6q-24 8-48 0z" fill="#ef4444"/>${HL(40,44,8,4,-20,.5)}`,
+shirt:`${SH(36)}<path d="M35 16 20 22 6 40l14 12 7-7v43h46V45l7 7 14-12-14-18-15-6q-15 12-30 0z" fill="${F('green')}" stroke-linejoin="round"/><path d="M35 16q15 12 30 0" stroke="#166534" stroke-width="3" fill="none"/>${HL(40,40,5,12,0,.35)}`,
+milk:`${SH(24)}<path d="M28 18h44l-6 72H34z" fill="#e0f2fe" opacity=".75"/><path d="M30 34h40l-5 56H35z" fill="${F('white')}"/><path d="M28 18h44l-6 72H34z" fill="none" stroke="#7dd3fc" stroke-width="2.5"/>${HL(38,50,3,16,0,.8)}`,
+bread:`${SH(38,88)}<path d="M14 58c0-22 14-28 36-28s36 6 36 28v24q0 4-4 4H18q-4 0-4-4z" fill="${F('wood')}"/><path d="M28 40q4 8 0 16M44 36q4 8 0 18M60 36q4 8 0 18M74 40q4 8 0 16" stroke="#fde68a" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+table:`${SH(44,93)}<rect x="8" y="34" width="84" height="12" rx="4" fill="${L('wood')}"/><rect x="14" y="46" width="72" height="8" fill="#9a5b28"/><rect x="16" y="46" width="9" height="44" rx="3" fill="${L('wood')}"/><rect x="75" y="46" width="9" height="44" rx="3" fill="${L('wood')}"/>`,
+leg:`${SH(30,94)}<rect x="38" y="6" width="22" height="66" rx="10" fill="${L('skin')}"/><path d="M38 64h22v8q26 2 30 14 0 6-8 6H42q-6 0-6-6z" fill="${F('skin')}"/><path d="M76 82v8M82 83v7" stroke="#c07850" stroke-width="2"/>`,
+eye:`<path d="M6 50Q50 10 94 50 50 90 6 50z" fill="${F('white')}" ${SK}/><circle cx="50" cy="50" r="19" fill="${F('brown')}"/><circle cx="50" cy="50" r="9" fill="#0f172a"/><circle cx="56" cy="44" r="4.5" fill="#fff"/><path d="M14 40l-6-8M28 30l-4-9M50 25v-10M72 30l4-9M86 40l6-8" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>`,
+ear:`<path d="M34 50C30 22 50 8 66 12c18 4 22 26 14 40-6 10-14 12-14 24 0 12-18 16-24 6-3-6 2-10 2-14 0-6-8-10-10-18z" fill="${F('skin')}"/><path d="M48 46c0-12 8-20 16-18 8 2 8 14 2 20-4 4-8 6-8 14" stroke="#c07850" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+nose:`<path d="M50 12c-4 26-20 40-20 54 0 12 12 14 20 8 8 6 20 4 20-8 0-14-16-28-20-54z" fill="${F('skin')}"/><ellipse cx="41" cy="70" rx="5" ry="3.5" fill="#7c2d12"/><ellipse cx="59" cy="70" rx="5" ry="3.5" fill="#7c2d12"/>${HL(46,40,3,10,10,.5)}`,
+tongue:`<path d="M10 44Q50 22 90 44 50 96 10 44z" fill="#7f1d1d"/><path d="M14 44Q50 32 86 44 82 50 76 50H24q-6 0-10-6z" fill="#fff"/><ellipse cx="50" cy="66" rx="20" ry="14" fill="${F('pink')}"/><path d="M50 56v14" stroke="#be185d" stroke-width="2.5" stroke-linecap="round"/><path d="M10 44Q50 22 90 44M10 44q40 52 80 0" stroke="#dc2626" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+hand:`${SH(26,95)}<rect x="30" y="20" width="10" height="40" rx="5" fill="${L('skin')}"/><rect x="41" y="12" width="10" height="46" rx="5" fill="${L('skin')}"/><rect x="52" y="14" width="10" height="44" rx="5" fill="${L('skin')}"/><rect x="63" y="22" width="9" height="38" rx="4.5" fill="${L('skin')}"/><rect x="20" y="50" width="10" height="30" rx="5" fill="${L('skin')}" transform="rotate(-35 25 65)"/><rect x="30" y="46" width="42" height="44" rx="16" fill="${F('skin')}"/>`,
+rock:`${SH(38,88)}<path d="M14 80c-6-16 4-34 18-40 8-14 28-16 38-6 16 2 22 22 18 40-2 8-8 10-16 10H24q-8 0-10-4z" fill="${F('grey')}"/><path d="M30 56q10-6 18 0M58 46q8 2 12 10" stroke="#64748b" stroke-width="2.5" fill="none"/>${HL(40,44,10,5,-20,.4)}`,
+sun:`<circle cx="50" cy="50" r="46" fill="#fde047" opacity=".25"/>${[0,45,90,135,180,225,270,315].map(a=>`<path d="M50 4l6 14H44z" fill="${F('orange')}" transform="rotate(${a} 50 50)"/>`).join('')}<circle cx="50" cy="50" r="26" fill="${F('yellow')}"/>${EYE(42,46,3)}${EYE(58,46,3)}<path d="M42 57q8 6 16 0" stroke="#b45309" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+moon:`<path d="M62 10A40 40 0 1 0 90 74 32 32 0 1 1 62 10z" fill="${F('gold')}"/><path d="M78 18l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#fde047"/>`,
+cup:`${SH(34,90)}<ellipse cx="48" cy="86" rx="36" ry="6" fill="${F('white')}"/><path d="M72 46q16 0 14 14-2 12-18 12" stroke="${F('red')}" stroke-width="7" fill="none"/><path d="M20 34h56l-6 42q-1 8-9 8H35q-8 0-9-8z" fill="${F('red')}"/><ellipse cx="48" cy="34" rx="28" ry="6" fill="#7f1d1d"/><path d="M38 24q-4-6 0-12M52 24q-4-6 0-12" stroke="#94a3b8" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>`,
+fan:`${SH(26,94)}<ellipse cx="50" cy="90" rx="22" ry="6" fill="${F('grey')}"/><rect x="46" y="58" width="8" height="32" rx="3" fill="${L('grey')}"/>${[0,120,240].map(a=>`<ellipse cx="50" cy="20" rx="9" ry="17" fill="${F('sky')}" transform="rotate(${a} 50 38)"/>`).join('')}<circle cx="50" cy="38" r="30" fill="none" stroke="#64748b" stroke-width="3"/><circle cx="50" cy="38" r="7" fill="${F('blue')}"/>`,
+pen:`<g transform="rotate(-40 50 50)">${SH(34,72)}<rect x="12" y="42" width="58" height="16" rx="6" fill="${L('blue')}"/><path d="M70 42l20 8-20 8z" fill="${L('wood')}"/><path d="M84 47.6l6 2.4-6 2.4z" fill="#0f172a"/><rect x="22" y="38" width="22" height="5" rx="2" fill="#94a3b8"/></g>`,
+bed:`${SH(44,93)}<rect x="8" y="26" width="10" height="64" rx="4" fill="${L('wood')}"/><rect x="82" y="50" width="10" height="40" rx="4" fill="${L('wood')}"/><rect x="12" y="56" width="80" height="20" rx="5" fill="${L('white')}"/><path d="M40 52h52v24H40z" fill="${L('blue')}"/><ellipse cx="29" cy="50" rx="12" ry="7" fill="${F('white')}"/><rect x="8" y="74" width="84" height="8" rx="3" fill="#9a5b28"/>`,
+bag:`${SH(34)}<path d="M36 30q0-18 14-18t14 18" stroke="#6b21a8" stroke-width="6" fill="none"/><rect x="16" y="28" width="68" height="62" rx="16" fill="${F('purple')}"/><path d="M16 46q34 14 68 0v-4q-34 14-68 0z" fill="#6b21a8" opacity=".6"/><rect x="34" y="58" width="32" height="22" rx="6" fill="${L('pink')}"/>`,
+box:`${SH(40,92)}<path d="M14 40h56v50H14z" fill="${L('wood')}"/><path d="M70 40l18-12v50L70 90z" fill="#9a5b28"/><path d="M14 40l18-12h56L70 40z" fill="#f3d6a8"/><path d="M38 40l18-12" stroke="#c88a4a" stroke-width="5"/>`,
+tree:`${SH(36)}<rect x="43" y="56" width="14" height="36" rx="5" fill="${L('brown')}"/><circle cx="34" cy="50" r="20" fill="${F('green')}"/><circle cx="66" cy="50" r="20" fill="${F('green')}"/><circle cx="50" cy="32" r="24" fill="${F('green')}"/><circle cx="40" cy="44" r="4" fill="#ef4444"/><circle cx="62" cy="34" r="4" fill="#ef4444"/>`,
+bird:`${SH(26)}<path d="M28 58 8 52l16 14z" fill="${F('blue')}"/><ellipse cx="50" cy="56" rx="26" ry="20" fill="${F('sky')}"/><circle cx="66" cy="38" r="14" fill="${F('sky')}"/><path d="M78 36l14 4-14 4z" fill="${F('orange')}"/>${EYE(69,35,3.5)}<path d="M36 52q14-14 24 4-12 8-24-4z" fill="${F('blue')}"/><ellipse cx="50" cy="64" rx="12" ry="8" fill="#fff" opacity=".6"/>`,
+frog:`${SH(36,90)}<ellipse cx="22" cy="80" rx="14" ry="8" fill="${F('green')}"/><ellipse cx="78" cy="80" rx="14" ry="8" fill="${F('green')}"/><ellipse cx="50" cy="62" rx="32" ry="24" fill="${F('green')}"/><circle cx="34" cy="38" r="12" fill="${F('green')}"/><circle cx="66" cy="38" r="12" fill="${F('green')}"/><circle cx="34" cy="37" r="7" fill="#fff"/><circle cx="66" cy="37" r="7" fill="#fff"/>${EYE(35,38,4)}${EYE(67,38,4)}<path d="M34 62q16 12 32 0" stroke="#14532d" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="72" rx="16" ry="8" fill="#dcfce7" opacity=".7"/>`,
+snake:`${SH(40,90)}<path d="M14 80q14-14 30 0t30 0q10-10 4-24-6-12-20-14" stroke="${F('green')}" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M14 80q14-14 30 0t30 0" stroke="#fde047" stroke-width="3" stroke-dasharray="3 7" fill="none"/><ellipse cx="54" cy="40" rx="14" ry="10" fill="${F('green')}"/>${EYE(50,37,3)}<path d="M40 42h-10l-4-3m4 3-4 3" stroke="#dc2626" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+elephant:`${SH(40,92)}<rect x="28" y="66" width="12" height="24" rx="5" fill="${L('grey')}"/><rect x="60" y="66" width="12" height="24" rx="5" fill="${L('grey')}"/><ellipse cx="54" cy="58" rx="34" ry="24" fill="${F('grey')}"/><path d="M26 48q-14 10-12 30 0 6 6 6" stroke="${F('grey')}" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="32" cy="40" r="20" fill="${F('grey')}"/><ellipse cx="50" cy="42" rx="14" ry="18" fill="${F('silver')}"/>${EYE(26,36,3.5)}<path d="M20 52q-6 2-6 8" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
+rabbit:`${SH(30)}<ellipse cx="40" cy="20" rx="8" ry="20" fill="${F('white')}" transform="rotate(-10 40 20)"/><ellipse cx="60" cy="20" rx="8" ry="20" fill="${F('white')}" transform="rotate(10 60 20)"/><ellipse cx="40" cy="22" rx="3.5" ry="14" fill="#f9a8d4" transform="rotate(-10 40 22)"/><ellipse cx="60" cy="22" rx="3.5" ry="14" fill="#f9a8d4" transform="rotate(10 60 22)"/><ellipse cx="50" cy="74" rx="24" ry="18" fill="${F('white')}"/><circle cx="50" cy="48" r="20" fill="${F('white')}"/>${EYE(43,46,3.5)}${EYE(57,46,3.5)}<ellipse cx="50" cy="54" rx="3" ry="2.4" fill="#ec4899"/><circle cx="74" cy="80" r="6" fill="#fff"/>`,
+balloon:`<path d="M50 74q-6 10 2 22" stroke="#64748b" stroke-width="2" fill="none"/><ellipse cx="50" cy="40" rx="28" ry="34" fill="${F('red')}"/><path d="M45 72h10l-5 6z" fill="#b91c1c"/>${HL(38,26,6,11,20,.6)}`,
+chair:`${SH(32,93)}<rect x="24" y="10" width="44" height="40" rx="8" fill="${L('teal')}"/><rect x="20" y="48" width="54" height="12" rx="4" fill="${L('teal')}"/><rect x="24" y="58" width="7" height="34" rx="3" fill="#115e59"/><rect x="63" y="58" width="7" height="34" rx="3" fill="#115e59"/>`,
+phone:`${SH(22,95)}<rect x="28" y="6" width="44" height="86" rx="10" fill="${F('dark')}"/><rect x="32" y="14" width="36" height="66" rx="4" fill="${L('sky')}"/>${[0,1,2,3,4,5].map(i=>`<rect x="${36+(i%3)*11}" y="${20+Math.floor(i/3)*12}" width="8" height="8" rx="2" fill="${['#ef4444','#22c55e','#facc15','#a855f7','#f97316','#3b82f6'][i]}"/>`).join('')}<circle cx="50" cy="86" r="3" fill="#64748b"/>`,
+teddy:`${SH(30)}<circle cx="30" cy="22" r="10" fill="${F('wood')}"/><circle cx="70" cy="22" r="10" fill="${F('wood')}"/><ellipse cx="50" cy="72" rx="24" ry="20" fill="${F('wood')}"/><circle cx="24" cy="66" r="9" fill="${F('wood')}"/><circle cx="76" cy="66" r="9" fill="${F('wood')}"/><circle cx="34" cy="88" r="9" fill="${F('wood')}"/><circle cx="66" cy="88" r="9" fill="${F('wood')}"/><circle cx="50" cy="38" r="22" fill="${F('wood')}"/><ellipse cx="50" cy="46" rx="10" ry="7" fill="#fde7c4"/>${EYE(42,34,3)}${EYE(58,34,3)}<ellipse cx="50" cy="43" rx="3.5" ry="2.5" fill="#3f2a14"/><path d="M42 56h16l-8 6z" fill="#ef4444"/>`,
+icecream:`<path d="M30 46l20 48 20-48z" fill="${L('wood')}"/><path d="M34 52l28 20M66 52 38 72M44 74l14-14" stroke="#9a5b28" stroke-width="2"/><circle cx="38" cy="40" r="14" fill="${F('pink')}"/><circle cx="62" cy="40" r="14" fill="${F('brown')}"/><circle cx="50" cy="26" r="15" fill="${F('white')}"/><circle cx="50" cy="10" r="5" fill="${F('red')}"/>`,
+game:`${SH(40,86)}<path d="M20 34h60q14 0 16 20l2 16q2 14-10 14-6 0-12-10H24q-6 10-12 10-12 0-10-14l2-16q2-20 16-20z" fill="${F('purple')}"/><path d="M22 52h18M31 43v18" stroke="#1e1b4b" stroke-width="6" stroke-linecap="round"/><circle cx="66" cy="48" r="5" fill="#facc15"/><circle cx="76" cy="58" r="5" fill="#22c55e"/><circle cx="66" cy="68" r="5" fill="#3b82f6"/><circle cx="56" cy="58" r="5" fill="#ef4444"/>`,
+water:`${SH(24)}<path d="M28 16h44l-6 74H34z" fill="#e0f2fe" opacity=".6"/><path d="M30 38h40l-4 52H34z" fill="${L('sky')}"/><path d="M28 16h44l-6 74H34z" fill="none" stroke="#7dd3fc" stroke-width="2.5"/>${HL(38,58,3,14,0,.8)}`,
+rice:`${SH(40,90)}<path d="M14 52h72q-4 34-36 34T14 52z" fill="${F('blue')}"/><path d="M18 52q32-30 64 0z" fill="${F('white')}"/><path d="M20 62q30 6 60 0" stroke="#bfdbfe" stroke-width="3" fill="none"/><path d="M40 40l3 1M52 36l3 1M60 44l3 1M30 46l3 1" stroke="#cbd5e1" stroke-width="2.4" stroke-linecap="round"/>`,
+knife:`<g transform="rotate(-35 50 50)">${SH(30,66)}<path d="M20 44h46v12H26q-6 0-6-6z" fill="${L('silver')}"/><rect x="64" y="42" width="30" height="16" rx="5" fill="${L('dark')}"/><path d="M24 47h36" stroke="#fff" stroke-width="2"/></g>`,
+stairs:`<path d="M10 90V74h20V58h20V42h20V26h20v64z" fill="${L('grey')}"/><path d="M10 74h20M30 58h20M50 42h20M70 26h20" stroke="#fff" stroke-width="3"/><path d="M16 60l68-48" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>`,
+tv:`${SH(30,94)}<rect x="8" y="16" width="84" height="58" rx="8" fill="${F('dark')}"/><rect x="14" y="22" width="72" height="46" rx="4" fill="${L('sky')}"/><circle cx="62" cy="38" r="9" fill="#fde047"/><path d="M14 68l20-20 14 12 14-8 24 16z" fill="#22c55e"/><path d="M40 74l-6 16M60 74l6 16" stroke="#334155" stroke-width="5" stroke-linecap="round"/>`,
+zebra:`<rect x="4" y="20" width="92" height="64" rx="8" fill="${L('dark')}"/>${[0,1,2,3,4].map(i=>`<rect x="${12+i*16}" y="26" width="10" height="52" rx="2" fill="#fff"/>`).join('')}<rect x="78" y="4" width="4" height="30" fill="#64748b"/><circle cx="80" cy="8" r="7" fill="${F('blue')}"/>`,
+dark:`<rect x="6" y="8" width="88" height="84" rx="16" fill="${L('dark')}"/><path d="M58 22a16 16 0 1 0 14 24 13 13 0 1 1-14-24z" fill="#fde047"/><circle cx="24" cy="26" r="1.8" fill="#fff"/><circle cx="36" cy="18" r="1.4" fill="#fff"/><g transform="translate(26 50)" fill="#020617"><circle cx="8" cy="6" r="6"/><rect x="2" y="12" width="12" height="20" rx="5"/></g><rect x="6" y="80" width="88" height="12" fill="#020617"/>`,
+gift:`${SH(34)}<rect x="16" y="40" width="68" height="50" rx="6" fill="${F('pink')}"/><rect x="12" y="30" width="76" height="16" rx="5" fill="${F('red')}"/><rect x="44" y="30" width="12" height="60" fill="${F('yellow')}"/><path d="M50 30C36 10 22 20 34 30M50 30c14-20 28-10 16 0" stroke="#facc15" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+heart:`<path d="M50 88C20 66 8 50 8 33a20 20 0 0 1 42-10 20 20 0 0 1 42 10c0 17-12 33-42 55z" fill="${F('red')}"/>${HL(30,30,7,10,-30,.55)}`,
+lungs:`<path d="M50 10v30" stroke="#f9a8d4" stroke-width="7" stroke-linecap="round"/><path d="M46 40c-6-4-16-4-24 8-10 16-12 36-4 40 8 4 22 0 26-8 4-8 4-30 2-40z" fill="${F('pink')}"/><path d="M54 40c6-4 16-4 24 8 10 16 12 36 4 40-8 4-22 0-26-8-4-8-4-30-2-40z" fill="${F('pink')}"/>`,
+drop:`<path d="M50 8C40 30 22 46 22 64a28 28 0 0 0 56 0C78 46 60 30 50 8z" fill="${F('sky')}"/>${HL(38,62,5,10,0,.6)}`,
+chest:`${SH(40)}<path d="M12 46q0-24 38-24t38 24z" fill="${F('wood')}"/><rect x="12" y="46" width="76" height="42" rx="4" fill="${L('wood')}"/><path d="M12 46h76" stroke="#f5c542" stroke-width="5"/><rect x="42" y="42" width="16" height="18" rx="3" fill="${F('gold')}"/><path d="M22 26v62M78 26v62" stroke="#f5c542" stroke-width="4"/>${[30,46,62].map(x=>`<circle cx="${x}" cy="22" r="6" fill="${F('gold')}"/>`).join('')}`,
+face:`<circle cx="50" cy="52" r="34" fill="${F('skin')}"/><path d="M16 46q4-34 34-34t34 34q-14-14-34-14T16 46z" fill="${F('dark')}"/>${EYE(38,52,4)}${EYE(62,52,4)}<path d="M40 66q10 8 20 0" stroke="#9a3412" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+head:`<circle cx="50" cy="56" r="32" fill="${F('skin')}"/><path d="M18 50q2-34 32-34t32 34q-14-12-32-12T18 50z" fill="${F('dark')}"/>${EYE(39,60,3.5)}${EYE(61,60,3.5)}<path d="M50 4v8M38 8l3 7M62 8l-3 7" stroke="#0ea5e9" stroke-width="4" stroke-linecap="round"/>`,
+kaabah:`${SH(42,94)}<path d="M14 40h50v50H14z" fill="${L('dark')}"/><path d="M64 40l22-12v50L64 90z" fill="#0b1220"/><path d="M14 40l22-12h50L64 40z" fill="#475569"/><path d="M14 48h50v7H14zM64 48l22-12v7L64 55z" fill="${L('gold')}"/><rect x="44" y="62" width="12" height="22" rx="2" fill="${L('gold')}"/>`,
+mosque:`${SH(44,94)}<rect x="18" y="52" width="64" height="38" rx="3" fill="${L('white')}"/><path d="M26 52q0-30 24-30t24 30z" fill="${F('green')}"/><path d="M50 10v12" stroke="#ca8a04" stroke-width="3"/><path d="M50 4a4 4 0 1 0 4 6 3 3 0 1 1-4-6z" fill="#facc15"/><rect x="82" y="30" width="10" height="60" rx="3" fill="${L('white')}"/><path d="M82 30l5-12 5 12z" fill="${F('green')}"/><path d="M42 90V72q8-10 16 0v18z" fill="${L('wood')}"/>`,
+mat:`<rect x="18" y="6" width="64" height="88" rx="6" fill="${L('red')}"/><rect x="24" y="12" width="52" height="76" rx="4" fill="none" stroke="#fde047" stroke-width="3"/><path d="M34 52V34q16-20 32 0v18z" fill="#7f1d1d" stroke="#fde047" stroke-width="2.5"/><path d="M30 66h40M30 74h40" stroke="#fde047" stroke-width="2" stroke-dasharray="4 3"/>`,
+sack:`${SH(40)}<path d="M36 26q-14 10-20 36-4 26 34 28 38-2 34-28-6-26-20-36z" fill="${F('wood')}"/><path d="M34 24q16-8 32 0l-6 6H40z" fill="#9a5b28"/><path d="M36 28h28" stroke="#5b3410" stroke-width="4" stroke-linecap="round"/><circle cx="34" cy="80" r="11" fill="${F('gold')}"/><circle cx="66" cy="82" r="10" fill="${F('gold')}"/><circle cx="50" cy="86" r="10" fill="${F('gold')}"/>`,
+quran:`${SH(38,92)}<rect x="16" y="12" width="66" height="78" rx="6" fill="${L('green')}"/><rect x="16" y="12" width="9" height="78" rx="3" fill="#14532d"/><rect x="32" y="24" width="40" height="54" rx="6" fill="none" stroke="#facc15" stroke-width="3"/><path d="M52 36l4 8 9 1-6 6 2 9-9-5-9 5 2-9-6-6 9-1z" fill="#facc15"/>`,
+bubble:`<path d="M14 20h72q8 0 8 8v38q0 8-8 8H44L26 90l4-16H14q-8 0-8-8V28q0-8 8-8z" fill="${F('teal')}"/><path d="M50 30v26" stroke="#fff" stroke-width="8" stroke-linecap="round"/><circle cx="50" cy="30" r="6" fill="#fff"/>`,
+coffee:`${SH(24)}<path d="M28 18h44l-6 72H34z" fill="#e0f2fe" opacity=".6"/><path d="M30 36h40l-4 54H34z" fill="${L('brown')}"/><path d="M28 18h44l-6 72H34z" fill="none" stroke="#7dd3fc" stroke-width="2.5"/>`,
+syrup:`${SH(24)}<path d="M28 18h44l-6 72H34z" fill="#e0f2fe" opacity=".6"/><path d="M30 36h40l-4 54H34z" fill="${L('pink')}"/><path d="M28 18h44l-6 72H34z" fill="none" stroke="#7dd3fc" stroke-width="2.5"/><circle cx="44" cy="60" r="5" fill="#fff" opacity=".7"/>`,
+rain:`<g transform="translate(0 -6)"><ellipse cx="50" cy="34" rx="30" ry="16" fill="${F('silver')}"/><ellipse cx="32" cy="40" rx="18" ry="12" fill="${F('silver')}"/><ellipse cx="68" cy="40" rx="20" ry="12" fill="${F('silver')}"/></g>${[30,50,70,40,60].map((x,i)=>`<path d="M${x} ${58+(i>2?16:0)}l-4 10" stroke="#3b82f6" stroke-width="4" stroke-linecap="round"/>`).join('')}`,
+tap:`<rect x="14" y="20" width="44" height="16" rx="6" fill="${L('silver')}"/><rect x="46" y="20" width="16" height="30" rx="5" fill="${L('silver')}"/><rect x="26" y="10" width="20" height="8" rx="3" fill="${L('blue')}"/><path d="M54 56c-4 8-8 12-8 18a8 8 0 0 0 16 0c0-6-4-10-8-18z" fill="${F('sky')}"/><path d="M54 80c-3 6-6 8-6 12a6 6 0 0 0 12 0" fill="${F('sky')}"/>`,
+mud:`${SH(26)}<path d="M28 18h44l-6 72H34z" fill="#e0f2fe" opacity=".6"/><path d="M30 36h40l-4 54H34z" fill="${L('brown')}"/><circle cx="42" cy="66" r="4" fill="#3f2a14"/><circle cx="56" cy="76" r="5" fill="#3f2a14"/><path d="M28 18h44l-6 72H34z" fill="none" stroke="#7dd3fc" stroke-width="2.5"/>`,
+wave:`${SH(26,95)}<g transform="rotate(-18 50 60)"><rect x="30" y="20" width="10" height="40" rx="5" fill="${L('skin')}"/><rect x="41" y="12" width="10" height="46" rx="5" fill="${L('skin')}"/><rect x="52" y="14" width="10" height="44" rx="5" fill="${L('skin')}"/><rect x="63" y="22" width="9" height="38" rx="4.5" fill="${L('skin')}"/><rect x="20" y="50" width="10" height="30" rx="5" fill="${L('skin')}" transform="rotate(-35 25 65)"/><rect x="30" y="46" width="42" height="44" rx="16" fill="${F('skin')}"/></g><path d="M82 20q8 10 4 22M90 14q10 14 4 30" stroke="#f59e0b" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+spill:`${SH(40,90)}<path d="M40 84q-30 2-30-6t24-6q20-2 50 4 12 6-6 8z" fill="${F('sky')}"/><g transform="rotate(70 40 56)"><path d="M20 34h40l-5 40H25z" fill="${F('red')}"/><ellipse cx="40" cy="34" rx="20" ry="5" fill="#7f1d1d"/></g><path d="M62 26l6-10M72 30l10-6M68 40h12" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>`,
+eraser:`<g transform="rotate(-20 50 50)">${SH(36,72)}<rect x="12" y="36" width="76" height="28" rx="6" fill="${L('pink')}"/><rect x="12" y="36" width="30" height="28" rx="6" fill="${L('blue')}"/></g>`,
+plane:`<path d="M10 56l80-34-28 60-12-22z" fill="${F('white')}" ${SK}/><path d="M50 60l40-38-28 38z" fill="#cbd5e1"/>`,
+flag:`<rect x="22" y="10" width="6" height="82" rx="3" fill="${L('grey')}"/><path d="M28 14q20-8 36 0t30 0v34q-14 8-30 0t-36 0z" fill="${F('red')}"/>${SH(14,93,25)}`,
+crab:`${SH(36)}<ellipse cx="50" cy="60" rx="28" ry="18" fill="${F('red')}"/><path d="M24 56l-14-6M24 66l-14 2M24 74l-10 8M76 56l14-6M76 66l14 2M76 74l10 8" stroke="#b91c1c" stroke-width="5" stroke-linecap="round"/><circle cx="18" cy="34" r="10" fill="${F('red')}"/><circle cx="82" cy="34" r="10" fill="${F('red')}"/><path d="M40 44v-10M60 44v-10" stroke="#b91c1c" stroke-width="3"/>${EYE(40,32,4)}${EYE(60,32,4)}`,
+};
+
+/* figura manusia (gaya piktogram berkilat) */
+function fig(p){
+  const rad=d=>d*Math.PI/180,y0=p.y||0,hx=50,hy=60+y0,t=rad(p.t||0);
+  const nx=hx+Math.sin(t)*24,ny=hy-Math.cos(t)*24,cx=nx+Math.sin(t)*11,cy=ny-Math.cos(t)*11;
+  const limb=(x,y,a,c,w)=>{const x1=x+Math.sin(rad(a[0]))*14,y1=y+Math.cos(rad(a[0]))*14,x2=x1+Math.sin(rad(a[1]))*14,y2=y1+Math.cos(rad(a[1]))*14;return `<path d="M${x} ${y}L${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`};
+  const leg=(a,c)=>{const x1=hx+Math.sin(rad(a[0]))*15,y1=hy+Math.cos(rad(a[0]))*15,x2=x1+Math.sin(rad(a[1]))*15,y2=y1+Math.cos(rad(a[1]))*15;return `<path d="M${hx} ${hy}L${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x2}" cy="${y2}" r="5.5" fill="#1f2937"/>`};
+  return `<ellipse cx="50" cy="93" rx="${y0<-4?14:22}" ry="4" fill="#0f172a" opacity=".15"/>${p.x||''}${leg(p.b,'#1e3a8a')}${limb(nx,ny,p.ba,'#0d9488',8)}<path d="M${hx} ${hy}L${nx} ${ny}" stroke="#14b8a6" stroke-width="15" stroke-linecap="round"/>${leg(p.f,'#2563eb')}${limb(nx,ny,p.fa,'#14b8a6',8)}<circle cx="${cx}" cy="${cy}" r="10" fill="${F('skin')}"/><path d="M${cx-10} ${cy-1}a10 10 0 0 1 20 0q-10-5-20 0z" fill="#1f2937"/>${p.z||''}`;
+}
+const POSE={
+ jalan:{t:2,fa:[25,10],ba:[-25,-15],f:[18,6],b:[-16,-6]},
+ lari:{t:14,fa:[60,150],ba:[-50,10],f:[55,-10],b:[-30,-80],y:-3,x:'<path d="M8 50h14M4 62h14M10 74h12" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>'},
+ lompat:{t:0,fa:[160,175],ba:[-160,-175],f:[30,-20],b:[-30,20],y:-16,x:'<path d="M30 92q20-10 40 0" stroke="#94a3b8" stroke-width="3" fill="none" stroke-dasharray="4 4"/>'},
+ skip:{t:6,fa:[-30,-60],ba:[40,120],f:[85,5],b:[-5,-10],y:-6},
+ gelongsor:{t:0,fa:[95,90],ba:[-95,-90],f:[30,10],b:[-30,-10],x:'<path d="M80 60h14l-4-4m4 4-4 4" stroke="#f97316" stroke-width="3" fill="none" stroke-linecap="round"/>'},
+ bongkok:{t:80,fa:[5,0],ba:[-5,0],f:[2,0],b:[-4,0]},
+ pusing:{t:0,fa:[90,90],ba:[-90,-90],f:[8,0],b:[-8,0],z:'<path d="M26 26q24-16 48 0" stroke="#f97316" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M74 26l-8-1 5-6" stroke="#f97316" stroke-width="3.5" fill="none" stroke-linecap="round"/>'},
+ regang:{t:0,fa:[150,160],ba:[-150,-160],f:[6,0],b:[-6,0]},
+ imbang:{t:0,fa:[100,95],ba:[-100,-95],f:[3,0],b:[-75,-80]},
+ ayun:{t:0,fa:[130,140],ba:[-40,-50],f:[6,0],b:[-6,0],z:'<path d="M80 30q6 14 0 26" stroke="#f97316" stroke-width="3" fill="none" stroke-dasharray="3 4"/>'},
+ nafas:{t:0,fa:[60,30],ba:[-60,-30],f:[6,0],b:[-6,0],z:'<path d="M62 22q8-4 14 0t14 0M64 30q8-4 14 0" stroke="#38bdf8" stroke-width="3" fill="none" stroke-linecap="round"/>'},
+ sisi:{t:-22,fa:[150,-170],ba:[-30,-20],f:[12,0],b:[-12,0]},
+ tekan:{t:72,fa:[-10,0],ba:[10,0],f:[96,96],b:[100,96],y:18},
+ cangkung:{t:5,fa:[100,90],ba:[80,90],f:[60,-20],b:[50,-25],y:10},
+};
+for(const k in POSE)I['p-'+k]=fig(POSE[k]);
+
+let sym='';for(const k in I)sym+=`<symbol id="i-${k}" viewBox="0 0 100 100">${I[k]}</symbol>`;
+$('defs').innerHTML=defs+sym;
+const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const big=n=>`<div class="big">${ic(n)}</div>`;
+
+/* wang, jam, bentuk */
+const coin=v=>{const r={5:26,10:30,20:34,50:38}[v],c=v===50?'gold':'silver';return `<svg class="ic" viewBox="0 0 100 100"><ellipse cx="50" cy="${54+r}" rx="${r*.8}" ry="4" fill="#0f172a" opacity=".15"/><circle cx="50" cy="52" r="${r}" fill="${F(c)}" stroke="${v===50?'#a16207':'#64748b'}" stroke-width="2.5"/><circle cx="50" cy="52" r="${r-5}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/><text x="50" y="${52+r*.2}" text-anchor="middle" font-size="${r*.62}" font-weight="700" fill="#334155" font-family="Fredoka,sans-serif">${v}</text><text x="50" y="${52+r*.62}" text-anchor="middle" font-size="${r*.28}" font-weight="600" fill="#334155" font-family="Fredoka,sans-serif">sen</text></svg>`};
+const note=v=>{const c={1:'blue',5:'green',10:'red'}[v];return `<svg class="ic" viewBox="0 0 160 90"><rect x="4" y="6" width="152" height="78" rx="8" fill="${L(c)}"/><rect x="12" y="14" width="136" height="62" rx="5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><circle cx="118" cy="45" r="20" fill="#fff" opacity=".3"/><text x="20" y="38" font-size="22" font-weight="700" fill="#fff" font-family="Fredoka,sans-serif">RM${v}</text><text x="118" y="56" text-anchor="middle" font-size="30" font-weight="700" fill="#fff" font-family="Fredoka,sans-serif">${v}</text><text x="20" y="70" font-size="11" fill="#fff" opacity=".85" font-family="Fredoka,sans-serif">WANG CONTOH</text></svg>`};
+const clock=h=>{let s=`<svg class="ic" viewBox="0 0 100 100"><circle cx="50" cy="52" r="44" fill="${F('red')}"/><circle cx="50" cy="52" r="38" fill="${F('white')}"/>`;for(let i=1;i<=12;i++){const a=i*Math.PI/6;s+=`<text x="${50+Math.sin(a)*30}" y="${52-Math.cos(a)*30+3.6}" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a" font-family="Fredoka,sans-serif">${i}</text>`}for(let i=0;i<60;i++){if(i%5)continue;const a=i*Math.PI/30;s+=`<path d="M${50+Math.sin(a)*36} ${52-Math.cos(a)*36}L${50+Math.sin(a)*33} ${52-Math.cos(a)*33}" stroke="#94a3b8" stroke-width="1.5"/>`}const ha=h%12*Math.PI/6;s+=`<path d="M50 52L${50+Math.sin(ha)*18} ${52-Math.cos(ha)*18}" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/><path d="M50 52V22" stroke="#2563eb" stroke-width="3.2" stroke-linecap="round"/><circle cx="50" cy="52" r="4" fill="#ef4444"/></svg>`;return s};
+const SHAPES={'segi empat sama':`<rect x="20" y="20" width="60" height="60" rx="3" fill="${F('blue')}"/>`,'segi empat tepat':`<rect x="8" y="30" width="84" height="44" rx="3" fill="${F('green')}"/>`,'segi tiga':`<path d="M50 12l40 74H10z" fill="${F('orange')}" stroke-linejoin="round"/>`,'bulatan':`<circle cx="50" cy="50" r="38" fill="${F('purple')}"/>`};
+const shp=n=>`<svg class="ic" viewBox="0 0 100 100"><ellipse cx="50" cy="93" rx="30" ry="4" fill="#0f172a" opacity=".12"/>${SHAPES[n]}</svg>`;
+
+/* ---------- bahasa ---------- */
+let LANG='ms';try{LANG=localStorage.getItem('tmc-t1-lang')||'ms'}catch(e){}
+let S=null,A=null;
+const X=(m,e)=>LANG==='en'?e:m;
+const EN=()=>!!(S&&(S.en||(S.bil&&LANG==='en')));
+const U={
+ ms:{sub:'Tahun 1 · Kurikulum Persekolahan 2027',lead:'Pilih stesen di taman dan mula bermain!',park:'◀ Taman',acts:'◀ Aktiviti',nact:'aktiviti',nstar:'bintang',again:'Main lagi',other:'Aktiviti lain',sp:'Standard pembelajaran',dk:'DK {s} Tahun 1 (KP2027)',bmonly:'Kandungan dalam Bahasa Melayu',enonly:'Kandungan dalam Bahasa Inggeris',pionly:'Kandungan dalam Bahasa Melayu dan Jawi',mute:'Suara hidup/mati',total:'Jumlah bintang',install:'Pasang aplikasi',hear:'Dengar arahan',
+  st_title:'Tetapan Suara (Guru)',st_open:'Tetapan suara',st_devms:'Suara peranti BM:',st_deven:'Suara peranti BI:',st_test:'Uji',st_rate:'Kelajuan suara:',st_slow:'Perlahan',st_mid:'Sederhana',st_norm:'Biasa',st_auto:'Automatik (terbaik)',st_none:'Tiada suara untuk bahasa ini',
+  st_devnote:'Permainan memilih suara perempuan bagi setiap bahasa secara automatik. Jika bunyinya pelik, pilih suara lain dan tekan Uji.',
+  st_el:'Suara ElevenLabs (lebih semula jadi, pilihan)',st_elon:'Guna ElevenLabs',st_key:'Tampal kunci API ElevenLabs (xi-api-key)',st_load:'Muat Senarai Suara',st_pick:'– pilih suara –',st_vid:'atau tampal Voice ID',st_model:'Model:',st_eltest:'Uji Suara',st_pre:'Sediakan Audio Luar Talian',
+  st_elnote:'Satu suara ElevenLabs boleh bertutur BM dan BI. Kunci API disimpan dalam pelayar peranti ini sahaja, bukan dalam fail. Setiap ayat dijana sekali sahaja dan disimpan untuk main tanpa internet. Jika ElevenLabs gagal, permainan terus guna suara peranti. Pautan claude.ai menyekat sambungan ke ElevenLabs, jadi gunakan versi PWA atau fail HTML.',
+  st_help:'Tiada suara Melayu? Windows: Tetapan → Masa & Bahasa → Pertuturan → Tambah suara → Malay (Malaysia); dalam Microsoft Edge, "Microsoft Yasmin Online (Natural)" paling semula jadi. iPad: Tetapan → Kebolehcapaian → Kandungan Dituturkan → Suara → Melayu. Android: Tetapan → Output teks-ke-pertuturan → Enjin Google → pasang Melayu.',
+  st_ios:'Pasang di iPad/iPhone: buka dalam Safari → butang Kongsi → "Tambah ke Skrin Utama".',
+  st_close:'Tutup',st_sample:'Selamat datang ke Taman Main Ceria! Jom bermain.',
+  el_needkey:'Tampal kunci API dahulu.',el_loading:'Memuat senarai suara…',el_loaded:'{n} suara dimuatkan. Pilih satu, kemudian tekan Uji Suara.',el_err:'Gagal: {m}. Semak kunci API, atau gunakan versi PWA / fail HTML.',
+  el_needv:'Pilih suara atau tampal Voice ID dahulu.',el_gen:'Menjana audio…',el_ok:'Jika suara kedengaran, ElevenLabs berfungsi.',el_conf:'{n} ayat (~{c} aksara kredit) untuk bahasa BM sekarang. Tekan sekali lagi dalam 10 saat untuk mula.',
+  el_prog:'Menyediakan {i}/{n}…',el_done:'Siap! {n} ayat disimpan untuk main tanpa internet.',el_fallback:'ElevenLabs gagal ({m}). Suara peranti digunakan.',el_paused:'ElevenLabs gagal 3 kali, jadi dihentikan untuk sesi ini. Suara peranti digunakan.'},
+ en:{sub:'Year 1 · 2027 School Curriculum',lead:'Choose a station in the park and start playing!',park:'◀ Park',acts:'◀ Activities',nact:'activities',nstar:'stars',again:'Play again',other:'Other activities',sp:'Learning standard',dk:'{s} curriculum document, Year 1 (KP2027)',bmonly:'Content in Malay',enonly:'Content in English',pionly:'Content in Malay and Jawi',mute:'Sound on/off',total:'Total stars',install:'Install app',hear:'Hear the question',
+  st_title:'Voice Settings (Teacher)',st_open:'Voice settings',st_devms:'Device voice (Malay):',st_deven:'Device voice (English):',st_test:'Test',st_rate:'Voice speed:',st_slow:'Slow',st_mid:'Medium',st_norm:'Normal',st_auto:'Automatic (best)',st_none:'No voice for this language',
+  st_devnote:'The game picks a female voice for each language automatically. If it sounds odd, choose another voice and press Test.',
+  st_el:'ElevenLabs voice (more natural, optional)',st_elon:'Use ElevenLabs',st_key:'Paste ElevenLabs API key (xi-api-key)',st_load:'Load Voice List',st_pick:'– choose a voice –',st_vid:'or paste a Voice ID',st_model:'Model:',st_eltest:'Test Voice',st_pre:'Prepare Offline Audio',
+  st_elnote:'One ElevenLabs voice can speak both Malay and English. The API key is stored only in this device’s browser, not in the file. Each sentence is generated once and saved for offline play. If ElevenLabs fails, the game uses the device voice. The claude.ai link blocks connections to ElevenLabs, so use the PWA or HTML file version.',
+  st_help:'No Malay voice? Windows: Settings → Time & Language → Speech → Add voices → Malay (Malaysia); in Microsoft Edge, "Microsoft Yasmin Online (Natural)" sounds most natural. iPad: Settings → Accessibility → Spoken Content → Voices → Malay. Android: Settings → Text-to-speech output → Google engine → install Malay.',
+  st_ios:'Install on iPad/iPhone: open in Safari → Share button → "Add to Home Screen".',
+  st_close:'Close',st_sample:'Welcome to Taman Main Ceria! Let’s play.',
+  el_needkey:'Paste the API key first.',el_loading:'Loading voices…',el_loaded:'{n} voices loaded. Choose one, then press Test Voice.',el_err:'Failed: {m}. Check the API key, or use the PWA / HTML file version.',
+  el_needv:'Choose a voice or paste a Voice ID first.',el_gen:'Generating audio…',el_ok:'If you hear the voice, ElevenLabs is working.',el_conf:'{n} sentences (~{c} characters of credit) for the current EN language. Press again within 10 seconds to start.',
+  el_prog:'Preparing {i}/{n}…',el_done:'Done! {n} sentences saved for offline play.',el_fallback:'ElevenLabs failed ({m}). Using the device voice.',el_paused:'ElevenLabs failed 3 times, so it is paused for this session. Using the device voice.'}};
+const t=k=>U[LANG][k]??U.ms[k];
+const fmt=(k,o)=>t(k).replace(/\{(\w+)\}/g,(_,x)=>o[x]);
+const P2=v=>Array.isArray(v)?v[LANG==='en'?1:0]:v;
+
+/* ---------- utiliti soalan ---------- */
+const O=(h,ok,lab,cls='')=>({h,ok,lab,cls});
+const T=(t,ok)=>O(t,ok,t,'txt');
+const icOpt=(n,lab,ok)=>O(`<div class="oi">${ic(n)}</div>${lab?`<small>${lab}</small>`:''}`,ok,lab||n);
+const near=(n,lo,hi,k=2)=>{const s=new Set([n]);let g=0;while(s.size<k+1&&g++<200){const x=n+pick([-3,-2,-1,1,2,3,10,-10]);if(x>=lo&&x<=hi)s.add(x)}return [...s]};
+const deck=a=>{let d=[];return()=>{if(!d.length)d=shuffle(a);return d.pop()}};
+const choice=(q,say,vis,opts,good,extra={})=>({type:'choice',q,say,vis,opts:shuffle(opts),good,...extra});
+const ONES=['kosong','satu','dua','tiga','empat','lima','enam','tujuh','lapan','sembilan'];
+const bm=n=>n<10?ONES[n]:n===10?'sepuluh':n===11?'sebelas':n<20?ONES[n-10]+' belas':n===100?'seratus':ONES[Math.floor(n/10)]+' puluh'+(n%10?' '+ONES[n%10]:'');
+const E1=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],E10=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+const en=n=>n<20?E1[n]:n===100?'one hundred':E10[Math.floor(n/10)]+(n%10?'-'+E1[n%10]:'');
+const nw=n=>LANG==='en'?en(n):bm(n);
+const many=(n,ico)=>`<div class="grp">${Array.from({length:n},(_,i)=>`<div class="mini" style="animation-delay:${i*.04}s">${ic(ico)}</div>`).join('')}</div>`;
+const sen=v=>v>=100?(v%100?`RM${Math.floor(v/100)} ${v%100} sen`:`RM${v/100}`):`${v} sen`;
+const big2=svg=>`<div class="big">${svg}</div>`;
+const OK=()=>EN()?'Correct!':'Betul!';
+
+/* ---------- kandungan ---------- */
+const BMW=[{w:'bola',s:['bo','la'],i:'ball'},{w:'buku',s:['bu','ku'],i:'book'},{w:'roti',s:['ro','ti'],i:'bread'},{w:'susu',s:['su','su'],i:'milk'},{w:'topi',s:['to','pi'],i:'hat'},{w:'baju',s:['ba','ju'],i:'shirt'},{w:'meja',s:['me','ja'],i:'table'},{w:'kaki',s:['ka','ki'],i:'leg'},{w:'mata',s:['ma','ta'],i:'eye'},{w:'batu',s:['ba','tu'],i:'rock'},{w:'bunga',s:['bu','nga'],i:'flower'},{w:'kereta',s:['ke','re','ta'],i:'car'},{w:'kucing',s:['ku','cing'],i:'cat'},{w:'ikan',s:['i','kan'],i:'fish'},{w:'rumah',s:['ru','mah'],i:'house'},{w:'pokok',s:['po','kok'],i:'tree'}];
+const vswap=s=>{const m=s.match(/[aeiou]/);if(!m)return[];return ['a','e','i','o','u'].filter(v=>v!==m[0]).map(v=>s.replace(m[0],v))};
+const ENW=[{w:'cat',i:'cat'},{w:'dog',i:'dog'},{w:'hat',i:'hat'},{w:'sun',i:'sun'},{w:'bus',i:'bus'},{w:'cup',i:'cup'},{w:'fan',i:'fan'},{w:'pen',i:'pen'},{w:'bed',i:'bed'},{w:'bag',i:'bag'},{w:'box',i:'box'},{w:'fish',i:'fish'},{w:'frog',i:'frog'}];
+const HIJ=[['ا','Alif'],['ب','Ba'],['ت','Ta'],['ث','Tsa'],['ج','Jim'],['ح','Ha'],['خ','Kho'],['د','Dal'],['ذ','Zal'],['ر','Ro'],['ز','Zai'],['س','Sin'],['ش','Syin'],['ص','Sod'],['ض','Dhod'],['ط','Tho'],['ظ','Zho'],['ع','Ain'],['غ','Ghain'],['ف','Fa'],['ق','Qof'],['ك','Kaf'],['ل','Lam'],['م','Mim'],['ن','Nun'],['و','Wau'],['ي','Ya']];
+const BARIS=[['ب','b'],['ت','t'],['د','d'],['س','s'],['م','m'],['ن','n'],['ك','k'],['ل','l'],['ف','f'],['ج','j']];
+const JAWI=[['a','ا'],['b','ب'],['t','ت'],['c','چ'],['d','د'],['r','ر'],['s','س'],['k','ک'],['l','ل'],['m','م'],['n','ن'],['w','و'],['y','ي'],['j','ج'],['p','ڤ'],['f','ف'],['z','ز'],['h','ه'],['q','ق']];
+const JWORD=[['bola','بولا','ball'],['buku','بوکو','book'],['susu','سوسو','milk'],['roti','روتي','bread'],['kaki','کاکي','leg'],['mata','مات','eye'],['baju','باجو','shirt'],['meja','ميجا','table'],['topi','توڤي','hat'],['batu','باتو','rock']];
+const DIRS={12:[['Depan','Forward'],'↑'],3:[['Kanan','Right'],'→'],6:[['Belakang','Backward'],'↓'],9:[['Kiri','Left'],'←']};
+const dn=h=>P2(DIRS[h][0]);
+const SHN={'segi empat sama':'square','segi empat tepat':'rectangle','segi tiga':'triangle','bulatan':'circle'};
+const shn=n=>LANG==='en'?SHN[n]:n;
+
+function scene(obj,pos){
+  const TB=`<rect x="40" y="70" width="160" height="12" rx="4" fill="${L('wood')}"/><rect x="48" y="82" width="10" height="58" rx="3" fill="${L('wood')}"/><rect x="182" y="82" width="10" height="58" rx="3" fill="${L('wood')}"/>`;
+  const floor=`<rect x="0" y="138" width="240" height="22" fill="#e2e8f0"/><ellipse cx="120" cy="142" rx="90" ry="5" fill="#0f172a" opacity=".1"/>`;
+  const u=(x,y,s)=>`<use href="#i-${obj}" x="${x}" y="${y}" width="${s}" height="${s}"/>`;
+  let b='';
+  if(pos==='on table')b=TB+u(92,14,58);
+  else if(pos==='under table')b=TB+u(92,84,56);
+  else if(pos==='in box')b=`<path d="M70 80l20-16h80l-20 16z" fill="#7c4a1e"/>${u(92,34,56)}<path d="M70 80h80v58H70z" fill="${L('wood')}"/><path d="M150 80l20-16v58l-20 16z" fill="#9a5b28"/><path d="M70 80l-14-14M150 80l26-6" stroke="#c88a4a" stroke-width="5" stroke-linecap="round"/>`;
+  else b=`<path d="M70 80h80v58H70z" fill="${L('wood')}"/><path d="M150 80l20-16v58l-20 16z" fill="#9a5b28"/><path d="M70 80l20-16h80l-20 16z" fill="#f3d6a8"/>${u(88,26,56)}`;
+  return `<svg class="scene" viewBox="0 0 240 160"><rect width="240" height="160" rx="20" fill="#fef9c3"/>${floor}${b}</svg>`;
+}
+function dirClock(h,show=true){
+  let s=`<svg class="ic" viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="${F('green')}"/><circle cx="100" cy="100" r="78" fill="#dcfce7" stroke="#fff" stroke-width="4"/>`;
+  for(const k of [12,3,6,9]){const a=k%12*Math.PI/6;s+=`<circle cx="${100+Math.sin(a)*62}" cy="${100-Math.cos(a)*62}" r="15" fill="#fff"/><text x="${100+Math.sin(a)*62}" y="${100-Math.cos(a)*62+7}" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a" font-family="Fredoka,sans-serif">${k}</text>`}
+  if(show){const a=h%12*Math.PI/6;s+=`<path d="M100 100L${100+Math.sin(a)*40} ${100-Math.cos(a)*40}" stroke="#ef4444" stroke-width="8" stroke-linecap="round"/><use href="#i-chest" x="${100+Math.sin(a)*86-18}" y="${100-Math.cos(a)*86-18}" width="36" height="36"/>`}
+  s+=`<use href="#i-p-jalan" x="76" y="76" width="48" height="48"/><text x="100" y="140" text-anchor="middle" font-size="11" fill="#166534" font-family="Fredoka,sans-serif">${X('kamu','you')}</text></svg>`;return s;
+}
+
+/* ---------- SUBJEK & AKTIVITI ---------- */
+const SUBJ=[
+{id:'bm',n:['Bahasa Melayu','Malay Language'],only:'bmonly',c:['#fecaca','#ef4444','#991b1b'],art:'book',acts:[
+ {id:'bm1',t:['Suku Kata Hilang','Missing Syllable'],d:['Lengkapkan perkataan bergambar','Complete the picture word'],sp:'BM 3.1.2 · 4.2.1',i:'ball',make(){const D=deck(BMW.filter(x=>x.s.every(s=>/^[^aeiou]*[aeiou]$/.test(s))));return()=>{const w=D(),k=R(0,w.s.length-1),ans=w.s[k],ds=sample(vswap(ans).filter(x=>x!==ans),2);return choice(`Pilih suku kata yang hilang.`,`Gambar ini ialah ${w.w}. Pilih suku kata yang hilang.`,big(w.i)+`<div class="word">${w.s.map((s,j)=>j===k?'<u>?</u>':s).join('')}</div>`,[T(ans,1),...ds.map(x=>T(x,0))],`Betul! ${w.s.join(' ')}, ${w.w}.`)}}},
+ {id:'bm2',t:['Bina Perkataan','Build the Word'],d:['Susun suku kata mengikut gambar','Arrange the syllables'],sp:'BM 4.2.1 · 3.1.2',i:'car',make(){const D=deck(BMW);return()=>{const w=D(),ex=pick(['la','pi','sa','mu','ki','do'].filter(x=>!w.s.includes(x)));return {type:'order',q:'Tekan suku kata mengikut susunan.',say:`Bina perkataan untuk gambar ini. ${w.w}.`,vis:big(w.i),tiles:shuffle([...w.s,ex]).map(s=>({k:s,h:s})),ans:w.s,good:`Hebat! ${w.w}.`}}}},
+ {id:'bm3',t:['Ucapan Sopan','Polite Words'],d:['Pilih ucapan yang sesuai','Choose the right greeting'],sp:'BM 1.2.2 · 2.2.1',i:'gift',make(){const P=[['gift','Kawan memberi kamu hadiah. Apakah ucapan kamu?','Terima kasih.'],['spill','Kamu tertumpahkan air kawan. Apakah ucapan kamu?','Minta maaf.'],['sun','Kamu berjumpa cikgu pada waktu pagi.','Selamat pagi, cikgu.'],['moon','Sebelum tidur, kamu bercakap dengan ibu.','Selamat malam, ibu.'],['eraser','Kamu mahu meminjam pemadam kawan.','Boleh saya pinjam pemadam?'],['house','Tetamu datang ke rumah kamu.','Selamat datang.']],D=deck(P);return()=>{const p=D();const ds=sample(P.filter(x=>x!==p).map(x=>x[2]),2);return choice(p[1],p[1],big(p[0]),[T(p[2],1),...ds.map(x=>T(x,0))],`Betul! ${p[2]}`)}}},
+ {id:'bm4',t:['Baca dan Padan','Read and Match'],d:['Pilih ayat yang betul','Choose the correct sentence'],sp:'BM 3.1.3 · 3.2.2',i:'book',make(){const D=deck(BMW);return()=>{const w=D(),tp=pick(['Ini {w}.','Itu {w} saya.','Saya ada {w}.']),ds=sample(BMW.filter(x=>x!==w),2);return choice('Baca dan pilih ayat yang betul.','Baca ayat. Pilih ayat yang sesuai dengan gambar.',big(w.i),[T(tp.replace('{w}',w.w),1),...ds.map(x=>T(tp.replace('{w}',x.w),0))],`Betul! ${tp.replace('{w}',w.w)}`)}}},
+]},
+{id:'bi',n:['Bahasa Inggeris','English'],en:1,only:'enonly',c:['#bfdbfe','#3b82f6','#1e3a8a'],art:'bus',acts:[
+ {id:'bi1',t:'First Sound',d:'Find the first letter sound',sp:'BI 3.1.2 · 1.1.1',i:'cat',make(){const D=deck(ENW);return()=>{const w=D(),a=w.w[0],ds=sample('abcdfghmnpst'.split('').filter(x=>x!==a),2);return choice('What is the first sound?',`Look. ${w.w}. What is the first sound?`,big(w.i)+`<div class="word">_${w.w.slice(1)}</div>`,[T(a,1),...ds.map(x=>T(x,0))].map(o=>({...o,cls:'',h:`<span style="font-size:1.8em">${o.h}</span>`})),`Yes! ${a} for ${w.w}.`)}}},
+ {id:'bi2',t:'Blend It!',d:'Blend the sounds, find the picture',sp:'BI 3.1.3',i:'sun',make(){const D=deck(ENW.filter(x=>x.w.length===3));return()=>{const w=D(),ds=sample(ENW.filter(x=>x!==w),2);return choice('Blend the sounds. Which picture?',`${w.w.split('').join(', ')}. Blend the sounds. Which picture is it?`,`<div class="word">${w.w.split('').join(' · ')}</div>`,[icOpt(w.i,'',1),...ds.map(x=>icOpt(x.i,'',0))],`Well done! ${w.w}!`)}}},
+ {id:'bi3',t:'In, On, Under',d:'Where is it?',sp:'BI Language Awareness 7',i:'box',make(){const P=['on table','under table','in box','on box'];return()=>{const pos=pick(P),o=pick(['cat','ball','dog']),wd=pos.split(' ');return choice(`Where is the ${o}?`,`Where is the ${o}?`,scene(o,pos),['in','on','under'].map(x=>T(x,x===wd[0])),`Yes! The ${o} is ${wd[0]} the ${wd[1]}.`)}}},
+ {id:'bi4',t:'Say It!',d:'Greet, thank, say sorry',sp:'BI 2.2.1 · 2.2.2',i:'wave',make(){const P=[['sun','It is morning. You meet your teacher.','Good morning!'],['gift','Your friend gives you a present.','Thank you!'],['spill','You spill your friend\'s drink.','I\'m sorry!'],['wave','School is over. You go home.','Goodbye!'],['face','"What\'s your name?"','My name is Ali.'],['star','"How old are you?"','I am seven.']],D=deck(P);return()=>{const p=D(),ds=sample(P.filter(x=>x!==p).map(x=>x[2]),2);return choice(p[1],p[1]+' What do you say?',big(p[0]),[T(p[2],1),...ds.map(x=>T(x,0))],`Great! ${p[2]}`)}}},
+]},
+{id:'mt',n:['Matematik','Mathematics'],bil:1,c:['#bbf7d0','#22c55e','#14532d'],art:'apple',acts:[
+ {id:'mt1',t:['Nombor Hingga 100','Numbers to 100'],d:['Kira, baca dan banding nombor','Count, read and compare numbers'],sp:'MT 1.1.1 – 1.1.4',i:'apple',make(){return r=>{const k=r%4;
+  if(k===0){const n=R(6,20),o=pick(['apple','fish','star','flower']);return choice(X('Berapa banyak semuanya?','How many altogether?'),X('Kira bersama-sama. Berapa banyak semuanya?','Count together. How many altogether?'),many(n,o),near(n,1,30).map(x=>T(String(x),x===n)),`${OK()} ${nw(n)}.`)}
+  if(k===1){const n=R(21,99),opts=[...new Set([n,Number(String(n).split('').reverse().join('')),n+pick([10,-10,1])])].filter(x=>x>0&&x<=100);while(opts.length<3)opts.push(R(10,99));return choice(X(`Nombor manakah <b>${bm(n)}</b>?`,`Which number is <b>${en(n)}</b>?`),X(`Cari nombor ${bm(n)}.`,`Find the number ${en(n)}.`),'',[...new Set(opts)].map(x=>T(String(x),x===n)),X(`Betul! ${n} dibaca ${bm(n)}.`,`Correct! ${n} is ${en(n)}.`))}
+  if(k===2){const a=R(10,99);let b=R(10,99);while(b===a)b=R(10,99);const m=Math.max(a,b);return choice(X('Nombor manakah <b>lebih besar</b>?','Which number is <b>bigger</b>?'),X('Nombor manakah lebih besar?','Which number is bigger?'),'',[T(String(a),a===m),T(String(b),b===m)],X(`Betul! ${m} lebih besar.`,`Correct! ${m} is bigger.`))}
+  const an=sample(['cat','dog','rabbit','frog','bird','fish'],5),p=R(1,5),ord=X(['pertama','kedua','ketiga','keempat','kelima'],['first','second','third','fourth','fifth'])[p-1],nm=X({cat:'kucing',dog:'anjing',rabbit:'arnab',frog:'katak',bird:'burung',fish:'ikan'},{cat:'cat',dog:'dog',rabbit:'rabbit',frog:'frog',bird:'bird',fish:'fish'});
+  return choice(X(`Siapakah yang <b>${ord}</b> dari bendera?`,`Who is <b>${ord}</b> from the flag?`),X(`Siapakah yang ${ord}? Mula kira dari bendera.`,`Who is ${ord}? Start counting from the flag.`),`<div class="grp" style="max-width:none;align-items:end"><div class="mini">${ic('flag')}</div>${an.map(a=>`<div class="mini">${ic(a)}</div>`).join('')}</div>`,an.map((a,i)=>icOpt(a,nm[a],i===p-1)),X(`Betul! ${nm[an[p-1]]} di kedudukan ${ord}.`,`Correct! The ${nm[an[p-1]]} is ${ord}.`))}}},
+ {id:'mt2',t:['Tambah & Tolak','Add & Subtract'],d:['Hasil dalam lingkungan 30','Answers up to 30'],sp:'MT 2.1 · 2.2',i:'star',make(){return r=>{const add=r%2===0,small=r<3;
+  if(add){const a=small?R(1,7):R(8,20),b=small?R(1,10-a):R(1,30-a),s=a+b,o=pick(['apple','star','ball']);return choice(X(`${a} tambah ${b} sama dengan?`,`${a} plus ${b} equals?`),X(`${bm(a)} tambah ${bm(b)} sama dengan berapa?`,`${en(a)} plus ${en(b)} equals what?`),small?`${many(a,o)}<span class="op">+</span>${many(b,o)}`:`<span class="op">${a} + ${b} = ?</span>`,near(s,0,30).map(x=>T(String(x),x===s)),`${OK()} ${a} + ${b} = ${s}.`)}
+  if(r===3){const a=R(6,10),b=R(2,a-2),nm=pick(['Ali','Mei Ling','Kumar','Siti']);return choice(X(`${nm} ada ${a} biji guli. ${nm} beri ${b} biji kepada kawan. Berapa biji tinggal?`,`${nm} has ${a} marbles. ${nm} gives ${b} to a friend. How many are left?`),X(`${nm} ada ${bm(a)} biji guli. ${nm} beri ${bm(b)} biji kepada kawan. Berapa biji tinggal?`,`${nm} has ${en(a)} marbles. ${nm} gives ${en(b)} to a friend. How many are left?`),`<span class="op">${a} − ${b} = ?</span>`,near(a-b,0,30).map(x=>T(String(x),x===a-b)),`${OK()} ${a} − ${b} = ${a-b}.`)}
+  const a=R(11,30),b=R(1,a-1);return choice(X(`${a} tolak ${b} sama dengan?`,`${a} minus ${b} equals?`),X(`${bm(a)} tolak ${bm(b)} sama dengan berapa?`,`${en(a)} minus ${en(b)} equals what?`),`<span class="op">${a} − ${b} = ?</span>`,near(a-b,0,30).map(x=>T(String(x),x===a-b)),`${OK()} ${a} − ${b} = ${a-b}.`)}}},
+ {id:'mt3',t:['Wang Saya','My Money'],d:['Kenal dan kira nilai wang','Know and count money'],sp:'MT 3.1.1 · 3.2.1',i:'sack',make(){return r=>{const k=r%3;
+  if(k===0){const v=pick([5,10,20,50]);return choice(X(`Yang manakah duit syiling <b>${v} sen</b>?`,`Which is the <b>${v} sen</b> coin?`),X(`Tekan duit syiling ${bm(v)} sen.`,`Tap the ${en(v)} sen coin.`),'',[5,10,20,50].map(x=>O(`<div class="oi">${coin(x)}</div>`,x===v,x+' sen')),X(`Betul! Ini ${v} sen.`,`Correct! This is ${v} sen.`))}
+  if(k===1){let cs,tt;do{cs=Array.from({length:R(2,4)},()=>pick([5,10,20,50]));tt=cs.reduce((a,b)=>a+b,0)}while(tt>100);const ds=near(tt,5,100).filter(x=>x%5===0);while(ds.length<3)ds.push(tt+5*ds.length);return choice(X('Berapakah jumlah wang ini?','How much money is this?'),X('Kira duit syiling. Berapakah jumlahnya?','Count the coins. How much altogether?'),cs.map(c=>`<div class="mini" style="width:clamp(60px,10vw,90px)">${coin(c)}</div>`).join(''),[...new Set(ds)].slice(0,3).map(x=>T(sen(x),x===tt)),X(`Betul! Jumlahnya ${sen(tt)}.`,`Correct! It is ${sen(tt)}.`))}
+  let ns,tt;do{ns=Array.from({length:R(2,3)},()=>pick([1,1,5,1,5]));tt=ns.reduce((a,b)=>a+b,0)}while(tt>10);return choice(X('Berapakah jumlah wang kertas ini?','How much are these notes?'),X('Kira wang kertas. Berapakah jumlahnya?','Count the notes. How much altogether?'),ns.map(n=>`<div style="width:clamp(110px,18vw,160px)">${note(n)}</div>`).join(''),near(tt,1,10).map(x=>T('RM'+x,x===tt)),X(`Betul! Jumlahnya RM${tt}.`,`Correct! It is RM${tt}.`))}}},
+ {id:'mt4',t:['Bentuk & Jam','Shapes & Clock'],d:['Kenal bentuk 2D dan baca jam','2D shapes and telling the time'],sp:'MT 4.1.1 · 5.1.1',i:'chest',make(){const N=Object.keys(SHAPES);return r=>{
+  if(r%2===0){const n=pick(N);return choice(X(`Cari bentuk <b>${n}</b>.`,`Find the <b>${shn(n)}</b>.`),X(`Cari bentuk ${n}.`,`Find the ${shn(n)}.`),'',N.map(x=>O(`<div class="oi">${shp(x)}</div>`,x===n,shn(x))),X(`Betul! Ini ${n}.`,`Correct! This is a ${shn(n)}.`))}
+  if(r===3){const p=pick([['segi tiga',3],['segi empat sama',4],['segi empat tepat',4]]);return choice(X(`Berapakah bilangan sisi ${p[0]}?`,`How many sides does a ${shn(p[0])} have?`),X(`Berapakah bilangan sisi ${p[0]}?`,`How many sides does a ${shn(p[0])} have?`),big2(shp(p[0])),[3,4,5].map(x=>T(String(x),x===p[1])),X(`Betul! ${p[0]} ada ${p[1]} sisi.`,`Correct! A ${shn(p[0])} has ${p[1]} sides.`))}
+  const h=R(1,12),ds=sample([1,2,3,4,5,6,7,8,9,10,11,12].filter(x=>x!==h),2),lab=x=>X('Pukul '+x,x+" o'clock");return choice(X('Pukul berapakah sekarang?','What time is it?'),X('Lihat jam. Pukul berapakah sekarang?','Look at the clock. What time is it?'),big2(clock(h)),[T(lab(h),1),...ds.map(x=>T(lab(x),0))],X(`Betul! Sekarang pukul ${bm(h)}.`,`Correct! It is ${en(h)} o'clock.`))}}},
+]},
+{id:'pi',n:['Pendidikan Islam','Islamic Education'],only:'pionly',c:['#ccfbf1','#14b8a6','#134e4a'],art:'mosque',acts:[
+ {id:'pi1',t:['Huruf Hijaiyah','Hijaiyah Letters'],d:['Sebut huruf dan baris','Letters and vowel marks'],sp:'PI 1.1.1 · 1.1.2',i:'quran',make(){const D=deck(HIJ);return r=>{
+  if(r%2===0){const h=D(),ds=sample(HIJ.filter(x=>x!==h),2);return choice('Apakah nama huruf ini?','Apakah nama huruf ini?',`<div class="glyph ar">${h[0]}</div>`,[T(h[1],1),...ds.map(x=>T(x[1],0))],`Betul! Ini huruf ${h[1]}.`)}
+  const b=pick(BARIS),v=pick([['َ','a','atas'],['ِ','i','bawah'],['ُ','u','depan']]);return choice(`Bagaimanakah bacaan huruf ini? (baris ${v[2]})`,`Huruf ini berbaris ${v[2]}. Bagaimanakah bacaannya?`,`<div class="glyph ar">${b[0]+v[0]}</div>`,['a','i','u'].map(x=>T(b[1]+x,x===v[1])),`Betul! Dibaca ${b[1]+v[1]}.`)}}},
+ {id:'pi2',t:['Rukun Iman & Islam','Pillars of Faith & Islam'],d:['Kenal dan asingkan rukun','Know the pillars'],sp:'PI 3.1.1 · 3.1.2',i:'kaabah',make(){const IM=['Beriman kepada Allah','Beriman kepada malaikat','Beriman kepada kitab','Beriman kepada rasul','Beriman kepada hari akhirat','Beriman kepada qada dan qadar'],IS=[['Mengucap dua kalimah syahadah','bubble'],['Mendirikan solat','mat'],['Berpuasa pada bulan Ramadan','moon'],['Mengeluarkan zakat','sack'],['Menunaikan haji bagi yang mampu','kaabah']];return r=>{
+  if(r===0)return choice('Rukun Iman ada berapa perkara?','Rukun Iman ada berapa perkara?',big('quran'),[5,6,7].map(x=>T(String(x),x===6)),'Betul! Rukun Iman ada enam perkara.');
+  if(r===1)return choice('Rukun Islam ada berapa perkara?','Rukun Islam ada berapa perkara?',big('mosque'),[4,5,6].map(x=>T(String(x),x===5)),'Betul! Rukun Islam ada lima perkara.');
+  if(r===2)return choice('Apakah Rukun Islam yang pertama?','Apakah Rukun Islam yang pertama?',big('bubble'),[T(IS[0][0],1),T(IS[1][0],0),T(IS[4][0],0)],'Betul! Rukun Islam pertama ialah mengucap dua kalimah syahadah.');
+  if(r===3){const x=pick(IS);return choice(`"${x[0]}" ialah...`,`${x[0]}. Ini Rukun Iman atau Rukun Islam?`,big(x[1]),[T('Rukun Islam',1),T('Rukun Iman',0)],`Betul! ${x[0]} ialah Rukun Islam.`)}
+  return choice('Apakah Rukun Iman yang pertama?','Apakah Rukun Iman yang pertama?',big('heart'),[T(IM[0],1),T(IM[1],0),T(IM[3],0)],'Betul! Rukun Iman pertama ialah beriman kepada Allah.')}}},
+ {id:'pi3',t:['Bersuci & Wuduk','Cleanliness & Wudu'],d:['Susun langkah rukun wuduk','Order the steps of wudu'],sp:'PI 4.1.1 · 4.1.2',i:'drop',make(){const W=[['Niat','heart'],['Basuh muka','face'],['Basuh tangan hingga siku','hand'],['Sapu sebahagian kepala','head'],['Basuh kaki hingga buku lali','leg']];return r=>{
+  if(r===0||r===4)return {type:'order',q:'Susun langkah wuduk mengikut tertib.',say:'Susun langkah wuduk mengikut tertib. Tekan langkah pertama dahulu.',vis:'',tiles:shuffle(W).map(w=>({k:w[0],h:`<div class="oi">${ic(w[1])}</div><small>${w[0]}</small>`})),ans:W.map(w=>w[0]),good:'Syabas! Wuduk mesti dibuat dengan tertib.',wide:1};
+  if(r===1){const i=R(1,3);return choice(`Selepas <b>${W[i][0].toLowerCase()}</b>, apakah langkah seterusnya?`,`Selepas ${W[i][0]}, apakah langkah seterusnya?`,big(W[i][1]),[icOpt(W[i+1][1],W[i+1][0],1),...sample(W.filter((_,j)=>j!==i+1&&j!==i),2).map(w=>icOpt(w[1],w[0],0))],`Betul! Seterusnya ${W[i+1][0].toLowerCase()}.`)}
+  if(r===2){const g=pick([['rain','Air hujan'],['tap','Air paip']]);return choice('Air manakah boleh digunakan untuk berwuduk?','Air manakah boleh digunakan untuk berwuduk? Pilih air mutlak.','',[icOpt(g[0],g[1],1),icOpt('syrup','Air sirap',0),icOpt('mud','Air berlumpur',0)],`Betul! ${g[1]} ialah air mutlak, bersih dan menyucikan.`)}
+  return choice('Kita bersuci supaya...','Kita bersuci supaya apa?',big('drop'),[T('Bersih dan ibadah diterima',1),T('Boleh bermain lama',0),T('Baju cepat kering',0)],'Betul! Bersuci menjadikan kita bersih untuk beribadah.')}}},
+ {id:'pi4',t:['Adab & Salam','Manners & Salam'],d:['Adab makan dan memberi salam','Eating manners and giving salam'],sp:'PI 2.1.1 · 5.1.3',i:'rice',make(){const P=[['wave','Apabila berjumpa kawan Muslim, kita ucapkan...','Assalamualaikum',['Selamat tinggal','Terima kasih']],['wave','Kawan memberi salam. Kita jawab...','Waalaikumussalam',['Assalamualaikum','Selamat pagi']],['rice','Sebelum makan, kita membaca...','Bismillah',['Alhamdulillah','Subhanallah']],['rice','Selepas makan, kita mengucapkan...','Alhamdulillah',['Bismillah','Assalamualaikum']],['hand','Kita makan menggunakan tangan...','Kanan',['Kiri','Kedua-dua kaki']],['water','Semasa minum, kita sebaiknya...','Duduk',['Berlari','Melompat']]],D=deck(P);return()=>{const p=D();return choice(p[1],p[1],big(p[0]),[T(p[2],1),...p[3].map(x=>T(x,0))],`Betul! ${p[2]}.`)}}},
+ {id:'pi5',t:['Jawi Ceria','Fun with Jawi'],d:['Padankan huruf rumi–jawi','Match Rumi and Jawi letters'],sp:'PI 7.1.1 · 7.1.3 · 7.1.4',i:'eye',make(){const D=deck(JAWI),W=deck(JWORD);return r=>{
+  if(r<3){const j=D(),ds=sample(JAWI.filter(x=>x!==j),2);return choice(`Huruf jawi manakah padanan huruf <b>${j[0]}</b>?`,`Cari huruf jawi untuk huruf ${j[0]}.`,`<div class="word">${j[0]}</div>`,[O(j[1],1,j[0],'ar'),...ds.map(x=>O(x[1],0,x[0],'ar'))],`Betul! Itulah huruf jawi untuk ${j[0]}.`)}
+  const w=W(),ds=sample(JWORD.filter(x=>x!==w),2);return choice('Baca jawi. Perkataan manakah sesuai dengan gambar?',`Ini ${w[0]}. Pilih tulisan jawi yang betul.`,big(w[2]),[O(w[1],1,w[0],'ar'),...ds.map(x=>O(x[1],0,x[0],'ar'))],`Betul! Itulah ${w[0]} dalam tulisan jawi.`)}}},
+]},
+{id:'pj',n:['Pendidikan Jasmani','Physical Education'],bil:1,c:['#fed7aa','#f97316','#7c2d12'],art:'p-lari',acts:[
+ {id:'pj1',t:['Lokomotor','Locomotor'],d:['Bergerak atau kekal di tempat?','Moving or staying in place?'],sp:'PJ P1.2.1 · P1.2.4',i:'p-lompat',make(){const P=[['lari',['Berlari','Running'],1],['lompat',['Melompat','Jumping'],1],['jalan',['Berjalan','Walking'],1],['skip',['Berskip','Skipping'],1],['gelongsor',['Menggelongsor','Sliding'],1],['bongkok',['Membongkok','Bending'],0],['pusing',['Memusing','Twisting'],0],['regang',['Meregang','Stretching'],0],['ayun',['Mengayun','Swinging'],0],['imbang',['Mengimbang','Balancing'],0]],D=deck(P);return()=>{const p=D(),n=P2(p[1]);return choice(X(`<b>${n}</b> ialah pergerakan...`,`<b>${n}</b> is a...`),X(`${n}. Ini pergerakan lokomotor atau bukan lokomotor?`,`${n}. Is this locomotor or non-locomotor movement?`),big('p-'+p[0]),[T(X('Lokomotor (bergerak ke tempat lain)','Locomotor (moves to another place)'),p[2]===1),T(X('Bukan lokomotor (kekal di tempat)','Non-locomotor (stays in place)'),p[2]===0)],p[2]?X(`Betul! ${n} membawa kita ke tempat lain.`,`Correct! ${n} takes us to another place.`):X(`Betul! ${n} dilakukan di tempat yang sama.`,`Correct! ${n} is done in the same place.`))}}},
+ {id:'pj2',t:['Gerak Seperti Haiwan','Move Like Animals'],d:['Teka haiwan daripada aksinya','Guess the animal from its action'],sp:'PJ P1.4.1 · K1.4.2',i:'frog',make(){const P=[['frog',['katak','frog'],['Haiwan manakah bergerak dengan melompat jauh?','Which animal moves by jumping far?']],['snake',['ular','snake'],['Haiwan manakah bergerak dengan menjalar?','Which animal moves by slithering?']],['bird',['burung','bird'],['Haiwan manakah bergerak dengan terbang?','Which animal moves by flying?']],['elephant',['gajah','elephant'],['Haiwan manakah berjalan dengan perlahan dan berat?','Which animal walks slowly and heavily?']],['fish',['ikan','fish'],['Haiwan manakah bergerak dengan berenang?','Which animal moves by swimming?']],['crab',['ketam','crab'],['Haiwan manakah berjalan mengiring?','Which animal walks sideways?']]],D=deck(P);return()=>{const p=D(),ds=sample(P.filter(x=>x!==p),2);return choice(P2(p[2]),P2(p[2]),'',[icOpt(p[0],P2(p[1]),1),...ds.map(x=>icOpt(x[0],P2(x[1]),0))],X(`Betul! ${P2(p[1])}. Jom tiru gerakannya!`,`Correct! The ${P2(p[1])}. Let's copy its move!`))}}},
+ {id:'pj3',t:['Harta Karun Jam','Clock Treasure Hunt'],d:['Arah pergerakan muka jam','Directions on a clock face'],sp:'PJ P3.1.4 · K3.1.5',i:'chest',make(){return r=>{const h=pick([12,3,6,9]);
+  if(r%2===0)return choice(X(`Harta karun di <b>pukul ${h}</b>. Ke arah manakah kamu bergerak?`,`The treasure is at <b>${h} o'clock</b>. Which way do you move?`),X(`Harta karun di pukul ${bm(h)}. Ke arah manakah kamu bergerak?`,`The treasure is at ${en(h)} o'clock. Which way do you move?`),big2(dirClock(h)),Object.entries(DIRS).map(([k,v])=>T(`${v[1]} ${P2(v[0])}`,+k===h)),X(`Betul! Pukul ${h} ialah arah ${dn(h).toLowerCase()}.`,`Correct! ${h} o'clock means ${dn(h).toLowerCase()}.`));
+  return choice(X(`Gerak ke arah <b>${dn(h).toLowerCase()}</b>. Pukul berapakah itu?`,`Move <b>${dn(h).toLowerCase()}</b>. Which o'clock is that?`),X(`Kamu mahu bergerak ke ${dn(h)}. Pukul berapakah itu?`,`You want to move ${dn(h)}. Which o'clock is that?`),big2(dirClock(0,false)),[12,3,6,9].map(x=>T(X('Pukul '+x,x+" o'clock"),x===h)),X(`Betul! ${dn(h)} ialah pukul ${h}.`,`Correct! ${dn(h)} is ${h} o'clock.`))}}},
+ {id:'pj4',t:['Badan Cergas','Fit Body'],d:['Panas badan, sejuk badan, minum air','Warm up, cool down, drink water'],sp:'PJ 4.1 · 4.2',i:'heart',make(){const P=[
+  ()=>choice(X('Aktiviti ini ialah...','This activity is...'),X('Berlari anak perlahan sebelum bersukan. Aktiviti ini ialah?','Slow jogging before sports. What is this activity?'),big('p-lari'),[T(X('Memanaskan badan','Warming up'),1),T(X('Menyejukkan badan','Cooling down'),0)],X('Betul! Memanaskan badan menjadikan jantung berdegup laju.','Correct! Warming up makes the heart beat faster.')),
+  ()=>choice(X('Aktiviti ini ialah...','This activity is...'),X('Tarik nafas dalam-dalam selepas bersukan. Aktiviti ini ialah?','Breathing deeply after sports. What is this activity?'),big('p-nafas'),[T(X('Menyejukkan badan','Cooling down'),1),T(X('Memanaskan badan','Warming up'),0)],X('Betul! Menyejukkan badan memperlahankan degupan jantung.','Correct! Cooling down slows the heartbeat.')),
+  ()=>choice(X('Selepas memanaskan badan, degupan jantung menjadi...','After warming up, the heartbeat becomes...'),X('Selepas memanaskan badan, degupan jantung menjadi laju atau perlahan?','After warming up, is the heartbeat fast or slow?'),big('heart'),[T(X('Laju','Fast'),1),T(X('Perlahan','Slow'),0)],X('Betul! Jantung berdegup laju.','Correct! The heart beats fast.')),
+  ()=>choice(X('Organ manakah mengepam darah?','Which organ pumps blood?'),X('Organ manakah mengepam darah ke seluruh badan?','Which organ pumps blood around the body?'),'',[icOpt('heart',X('Jantung','Heart'),1),icOpt('lungs',X('Paru-paru','Lungs'),0),icOpt('eye',X('Mata','Eye'),0)],X('Betul! Jantung mengepam darah.','Correct! The heart pumps blood.')),
+  ()=>choice(X('Bilakah kita perlu minum air?','When should we drink water?'),X('Bilakah kita perlu minum air semasa bersukan?','When should we drink water during sports?'),big('water'),[T(X('Sebelum, semasa dan selepas aktiviti','Before, during and after activity'),1),T(X('Hanya selepas balik ke rumah','Only after going home'),0),T(X('Tidak perlu minum','No need to drink'),0)],X('Betul! Minum air sebelum, semasa dan selepas aktiviti.','Correct! Drink water before, during and after activity.')),
+  ()=>choice(X('Senaman ini menguatkan...','This exercise makes stronger...'),X('Kekalkan posisi separa cangkung. Senaman ini menguatkan apa?','Hold a half squat. What does this exercise make stronger?'),big('p-cangkung'),[T(X('Otot kaki','Leg muscles'),1),T(X('Mata','Eyes'),0),T(X('Rambut','Hair'),0)],X('Betul! Separa cangkung menguatkan otot kaki.','Correct! Half squats make leg muscles stronger.'))],D=deck(P);return()=>D()()}},
+]},
+{id:'am',n:['Alam dan Manusia','Nature and Humans'],bil:1,c:['#e9d5ff','#a855f7','#581c87'],art:'tree',acts:[
+ {id:'am1',t:['Deria Saya','My Senses'],d:['Padankan deria dan anggota','Match senses and body parts'],sp:'AM 1.1.4',i:'eye',make(){const P=[['eye',['mata','eyes'],['penglihatan','sight']],['ear',['telinga','ears'],['pendengaran','hearing']],['nose',['hidung','nose'],['bau','smell']],['tongue',['lidah','tongue'],['rasa','taste']],['hand',['kulit','skin'],['sentuhan','touch']]],D=deck(P);return r=>{const p=D(),ds=sample(P.filter(x=>x!==p),2),b=P2(p[1]),s=P2(p[2]),cap=b[0].toUpperCase()+b.slice(1);
+  if(r%2===0)return choice(X(`Deria <b>${s}</b> menggunakan...`,`For the sense of <b>${s}</b>, we use our...`),X(`Deria ${s} menggunakan anggota apa?`,`Which body part do we use for ${s}?`),'',[icOpt(p[0],b,1),...ds.map(x=>icOpt(x[0],P2(x[1]),0))],X(`Betul! Kita guna ${b} untuk deria ${s}.`,`Correct! We use our ${b} for ${s}.`));
+  return choice(X(`<b>${cap}</b> ialah untuk deria...`,`<b>${cap}</b> are for the sense of...`.replace(' are ',b==='nose'||b==='tongue'||b==='skin'?' is ':' are ')),X(`${b} ialah untuk deria apa?`,`What sense is the ${b} for?`),big(p[0]),[T(s,1),...ds.map(x=>T(P2(x[2]),0))],X(`Betul! ${cap} untuk deria ${s}.`,`Correct! ${cap} for ${s}.`))}}},
+ {id:'am2',t:['Hidup atau Bukan Hidup','Living or Non-living'],d:['Asingkan benda di sekeliling','Sort things around us'],sp:'AM 4.1.1 · 4.1.2',i:'rabbit',make(){const P=[['cat',['Kucing','Cat'],1],['tree',['Pokok','Tree'],1],['fish',['Ikan','Fish'],1],['bird',['Burung','Bird'],1],['flower',['Bunga','Flower'],1],['rabbit',['Arnab','Rabbit'],1],['chair',['Kerusi','Chair'],0],['balloon',['Belon','Balloon'],0],['fan',['Kipas','Fan'],0],['rock',['Batu','Rock'],0],['table',['Meja','Table'],0],['car',['Kereta','Car'],0]],D=deck(P);return r=>{
+  if(r===4)return choice(X('Tumbuhan perlukan ... untuk membuat makanan.','Plants need ... to make food.'),X('Tumbuhan perlukan apa untuk membuat makanan?','What do plants need to make food?'),big('flower'),[icOpt('sun',X('Cahaya matahari','Sunlight'),1),icOpt('phone',X('Telefon','Phone'),0),icOpt('teddy',X('Mainan','Toy'),0)],X('Betul! Tumbuhan perlukan air, udara dan cahaya matahari.','Correct! Plants need water, air and sunlight.'));
+  const p=D(),n=P2(p[1]);return choice(X(`<b>${n}</b> ialah...`,`A <b>${n.toLowerCase()}</b> is...`),X(`${n}. Benda hidup atau benda bukan hidup?`,`${n}. Living thing or non-living thing?`),big(p[0]),[T(X('Benda hidup','Living thing'),p[2]===1),T(X('Benda bukan hidup','Non-living thing'),p[2]===0)],p[2]?X(`Betul! ${n} bernafas, membesar dan membiak.`,`Correct! A ${n.toLowerCase()} breathes, grows and reproduces.`):X(`Betul! ${n} tidak bernafas dan tidak membesar.`,`Correct! A ${n.toLowerCase()} does not breathe or grow.`))}}},
+ {id:'am3',t:['Kekal Selamat','Stay Safe'],d:['Situasi selamat atau tidak?','Safe or not safe?'],sp:'AM 3.1.2 · 3.1.3',i:'zebra',make(){const P=[['zebra',['Melintas jalan di lintasan pejalan kaki.','Crossing the road at a zebra crossing.'],1],['tv',['Menonton televisyen bersama keluarga.','Watching TV with the family.'],1],['ball',['Bermain di padang dengan pengawasan guru.','Playing on the field with a teacher watching.'],1],['knife',['Bermain dengan pisau.','Playing with a knife.'],0],['stairs',['Berlari di tangga sekolah.','Running on the school stairs.'],0],['dark',['Berjalan seorang diri di tempat gelap.','Walking alone in a dark place.'],0],['phone',['Memberi nombor telefon kepada orang yang tidak dikenali.','Giving your phone number to a stranger.'],0]],D=deck(P);return()=>{const p=D(),s=P2(p[1]);return choice(s,s+X(' Selamat atau tidak selamat?',' Safe or not safe?'),big(p[0]),[T(X('✔ Selamat','✔ Safe'),p[2]===1),T(X('✖ Tidak selamat','✖ Not safe'),p[2]===0)],p[2]?X('Betul! Ini situasi selamat.','Correct! This is safe.'):X('Betul! Ini tidak selamat. Elakkan dan beritahu orang dewasa.','Correct! This is not safe. Avoid it and tell an adult.'))}}},
+ {id:'am4',t:['Keperluan atau Kehendak','Needs or Wants'],d:['Apa yang kita mesti ada?','What must we have?'],sp:'AM 4.1.3 · 4.1.8',i:'water',make(){const P=[['water',['Air','Water'],1],['rice',['Makanan','Food'],1],['house',['Tempat tinggal','A home'],1],['shirt',['Pakaian','Clothes'],1],['teddy',['Anak patung','A teddy bear'],0],['phone',['Telefon pintar','A smartphone'],0],['icecream',['Aiskrim','Ice cream'],0],['game',['Permainan video','Video games'],0]],D=deck(P);return()=>{const p=D(),n=P2(p[1]);return choice(X(`<b>${n}</b> ialah...`,`<b>${n}</b>: is it a...`),X(`${n}. Keperluan atau kehendak?`,`${n}. Need or want?`),big(p[0]),[T(X('Keperluan (mesti ada)','Need (must have)'),p[2]===1),T(X('Kehendak (tidak semestinya)','Want (nice to have)'),p[2]===0)],p[2]?X(`Betul! Kita perlukan ${n.toLowerCase()} untuk terus hidup.`,`Correct! We need ${n.toLowerCase()} to live.`):X(`Betul! ${n} ialah kehendak.`,`Correct! ${n} is a want.`))}}},
+]},
+];
+
+/* ---------- bunyi ---------- */
+let AC=null,sound=true;
+const tone=(f,tt,d=.18,type='sine')=>{if(!sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,AC.currentTime+tt);g.gain.exponentialRampToValueAtTime(.22,AC.currentTime+tt+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+tt+d);o.connect(g).connect(AC.destination);o.start(AC.currentTime+tt);o.stop(AC.currentTime+tt+d+.05)}catch(e){}};
+const yay=()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.08));
+const boo=()=>{tone(320,0,.2,'triangle');tone(250,.14,.25,'triangle')};
+
+/* ---------- SUARA: peranti + ElevenLabs ---------- */
+const SET={dev:{ms:'',en:''},rate:.9,el:{key:'',voice:'',on:false,model:'eleven_multilingual_v2'}};
+try{const c=JSON.parse(localStorage.getItem('tmc-t1-suara')||'{}');Object.assign(SET.dev,c.dev||{});if(c.rate)SET.rate=+c.rate;Object.assign(SET.el,c.el||{})}catch(e){}
+const saveSet=()=>{try{localStorage.setItem('tmc-t1-suara',JSON.stringify(SET))}catch(e){}};
+let VL=[];
+const nl=v=>(v.lang||'').toLowerCase().replace('_','-');
+const FEM=/yasmin|amira|siti|nurul|aisyah|farah|damayanti|gadis|female|perempuan|wanita|woman|samantha|karen|serena|kate|libby|sonia|hazel|susan|zira|aria|jenny|natasha|clara|emma|ava|allison|moira|tessa|fiona/i;
+const MAL=/rizwan|osman|ardi|andika|\bmale\b|lelaki|\bman\b|daniel|george|ryan|thomas|guy|david|mark|james|oliver|arthur|alex|fred/i;
+function vscore(v,Lg){const l=nl(v);let m=0;
+  if(Lg==='ms'){if(l.startsWith('ms-my'))m+=30;else if(l.startsWith('ms'))m+=25;else if(l.startsWith('id'))m+=10}
+  else{if(l.startsWith('en-gb'))m+=30;else if(/^en-(au|in|ie|nz|sg)/.test(l))m+=24;else if(l.startsWith('en'))m+=22}
+  if(FEM.test(v.name))m+=8;if(MAL.test(v.name))m-=8;if(/natural|online|enhanced|premium/i.test(v.name))m+=5;return m}
+const langVoices=Lg=>VL.filter(v=>Lg==='ms'?/^(ms|id)/.test(nl(v)):/^en/.test(nl(v))).sort((a,b)=>vscore(b,Lg)-vscore(a,Lg));
+const devVoice=Lg=>(SET.dev[Lg]&&VL.find(v=>v.voiceURI===SET.dev[Lg]))||langVoices(Lg)[0]||null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fillDev(){for(const Lg of ['ms','en']){const sel=$(Lg==='ms'?'dvMs':'dvEn');const list=langVoices(Lg);
+  sel.innerHTML=`<option value="">${esc(list.length?t('st_auto'):t('st_none'))}</option>`+list.map(v=>`<option value="${esc(v.voiceURI)}">${FEM.test(v.name)?'♀ ':MAL.test(v.name)?'♂ ':''}${esc(v.name)} (${esc(v.lang)})</option>`).join('');
+  sel.value=SET.dev[Lg]&&list.some(v=>v.voiceURI===SET.dev[Lg])?SET.dev[Lg]:''}}
+const loadV=()=>{try{VL=speechSynthesis.getVoices()||[]}catch(e){VL=[]}fillDev()};
+const clean=s=>String(s).replace(/<[^>]+>/g,'').replace(/[✔✖↑↓←→]/g,'').replace(/\s+/g,' ').trim();
+function speakDev(s,en){try{speechSynthesis.cancel();const Lg=en?'en':'ms',u=new SpeechSynthesisUtterance(s),v=devVoice(Lg);if(v){u.voice=v;u.lang=v.lang}else u.lang=en?'en-GB':'ms-MY';u.rate=SET.rate;u.pitch=1.1;speechSynthesis.speak(u)}catch(e){}}
+const EL={mem:new Map(),src:null,tok:0,fails:0};
+const elOK=()=>SET.el.on&&SET.el.key&&SET.el.voice&&EL.fails<3;
+const ensureAC=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC};
+let idbP=null;
+function idb(){if(idbP)return idbP;idbP=new Promise(res=>{try{const r=indexedDB.open('tmc_t1_audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});return idbP}
+async function idbGet(k){const d=await idb();if(!d)return null;return new Promise(r=>{try{const q=d.transaction('a').objectStore('a').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}
+async function idbPut(k,v){const d=await idb();if(!d)return;try{d.transaction('a','readwrite').objectStore('a').put(v,k)}catch(e){}}
+const elK=s=>SET.el.voice+'|'+SET.el.model+'|'+SET.rate+'|'+s;
+async function elBlob(s){const k=elK(s);let b=await idbGet(k);if(b)return b;
+  const speed=Math.min(1.2,Math.max(.7,SET.rate/.9));
+  const r=await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(SET.el.voice)}?output_format=mp3_44100_64`,{method:'POST',headers:{'xi-api-key':SET.el.key,'Content-Type':'application/json','Accept':'audio/mpeg'},body:JSON.stringify({text:s,model_id:SET.el.model,voice_settings:{stability:.6,similarity_boost:.75,style:.15,use_speaker_boost:true,speed}})});
+  if(!r.ok){let m='';try{const j=await r.json();m=j.detail&&(j.detail.message||j.detail.status||JSON.stringify(j.detail))}catch(e){}throw new Error('HTTP '+r.status+(m?': '+m:''))}
+  b=await r.blob();idbPut(k,b);return b}
+async function elBuf(s){const k=elK(s);if(EL.mem.has(k))return EL.mem.get(k);const ab=await(await elBlob(s)).arrayBuffer();ensureAC();const buf=await new Promise((res,rej)=>AC.decodeAudioData(ab,res,rej));EL.mem.set(k,buf);return buf}
+function stopSpeech(){EL.tok++;if(EL.src){try{EL.src.stop()}catch(e){}EL.src=null}try{speechSynthesis.cancel()}catch(e){}}
+function playBuf(buf){ensureAC();const src=AC.createBufferSource();src.buffer=buf;src.connect(AC.destination);src.start();EL.src=src}
+const elMsg=m=>{$('elMsg').textContent=m};
+function speak(s,en){if(!sound||!s)return;s=clean(s);stopSpeech();if(!elOK()){speakDev(s,en);return}const my=EL.tok;
+  elBuf(s).then(buf=>{EL.fails=0;if(my===EL.tok)playBuf(buf)}).catch(err=>{EL.fails++;elMsg(EL.fails>=3?t('el_paused'):fmt('el_fallback',{m:err.message}));if(my===EL.tok)speakDev(s,en)})}
+try{loadV();speechSynthesis.onvoiceschanged=loadV}catch(e){}
+
+/* ayat tetap untuk audio luar talian (soalan nombor rawak dijana semasa main) */
+function fixedPhrases(){const P=new Set(),keep=S;
+  for(const w of ['Cuba lagi!','Hebat! Syabas!','Bagus! Teruskan!']) P.add(w);
+  for(const w of ['Try again!','Excellent!','Good job!']) P.add(w);
+  P.add(t('st_sample'));
+  for(const sb of SUBJ)for(const a of sb.acts){if(/^mt[123]$/.test(a.id))continue;S=sb;const g=a.make();for(let i=0;i<60;i++){const q=g(i%5);P.add(clean(q.say));P.add(clean(q.good))}}
+  S=keep;return[...P]}
+
+/* ---------- simpanan ---------- */
+let best={};try{best=JSON.parse(localStorage.getItem('tmc-t1-best')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('tmc-t1-best',JSON.stringify(best))}catch(e){}};
+const totalStars=()=>Object.values(best).reduce((a,b)=>a+b,0);
+const stars=n=>Array.from({length:5},(_,i)=>`<svg viewBox="0 0 100 100" style="${i<n?'':'opacity:.25;filter:grayscale(1)'}"><use href="#i-star"/></svg>`).join('');
+
+/* ---------- navigasi ---------- */
+let gen=null,round=0,firsts=0,miss=false,cur=null,locked=false,pos=0,view='home';
+function show(id){view=id;for(const v of document.querySelectorAll('.view'))v.classList.toggle('on',v.id===id);window.scrollTo({top:0,behavior:'smooth'});$('total').textContent=totalStars()}
+function setVars(el,c){el.style.setProperty('--l',c[0]);el.style.setProperty('--c',c[1]);el.style.setProperty('--d',c[2])}
+function applyLang(){
+  document.documentElement.lang=LANG;
+  for(const b of $('langs').children)b.setAttribute('aria-pressed',b.dataset.g===LANG);
+  for(const el of document.querySelectorAll('[data-t]'))el.textContent=t(el.dataset.t);
+  for(const el of document.querySelectorAll('[data-tp]'))el.placeholder=t(el.dataset.tp);
+  for(const el of document.querySelectorAll('[data-ta]'))el.setAttribute('aria-label',t(el.dataset.ta));
+  fillDev();
+}
+function home(){
+  $('subs').innerHTML=SUBJ.map(s=>{const got=s.acts.reduce((a,x)=>a+(best[x.id]||0),0),max=s.acts.length*5;return `<button class="sub" data-s="${s.id}" style="--l:${s.c[0]};--c:${s.c[1]};--d:${s.c[2]}"><div class="art">${ic(s.art)}</div><b>${P2(s.n)}</b><span>${s.acts.length} ${t('nact')} · ${got}/${max} ${t('nstar')}</span><div class="meter"><i style="width:${got/max*100}%"></i></div></button>`}).join('');
+  show('home');
+}
+function subj(id){
+  S=SUBJ.find(s=>s.id===id);setVars(document.body,S.c);$('sname').textContent=P2(S.n);
+  $('acts').innerHTML=S.acts.map(a=>`<button class="act" data-a="${a.id}"><div class="ib">${ic(a.i)}</div><div><b>${P2(a.t)}</b><small>${P2(a.d)}</small><span class="tag">${a.sp}</span><div class="st">${stars(best[a.id]||0)}</div></div></button>`).join('');
+  $('only').textContent=S.only?t(S.only):'';$('only').hidden=!S.only;
+  show('subj');
+}
+function start(id){
+  A=S.acts.find(a=>a.id===id)||A;gen=A.make();round=0;firsts=0;$('gname').textContent=P2(A.t);
+  $('sp').textContent=`${t('sp')}: ${A.sp} · ${fmt('dk',{s:P2(S.n)})}`;
+  $('win').classList.remove('show');confId++;show('game');next();
+}
+function next(){
+  cur=gen(round);locked=false;miss=false;pos=0;
+  $('msg').textContent='';$('msg').className='msg';
+  $('q').innerHTML=cur.q;$('vis').innerHTML=cur.vis||'';
+  $('prog').innerHTML=Array.from({length:5},(_,i)=>`<svg viewBox="0 0 100 100" class="${i<round?'on':''}"><use href="#i-star"/></svg>`).join('');
+  if(cur.type==='order'){
+    $('slots').innerHTML=cur.ans.map(()=>`<div class="slot"></div>`).join('');
+    $('opts').innerHTML=cur.tiles.map((x,i)=>`<button class="opt ${cur.wide?'txt':''}" data-i="${i}" aria-label="${esc(x.k)}">${x.h}</button>`).join('');
+  }else{
+    $('slots').innerHTML='';
+    $('opts').innerHTML=cur.opts.map((o,i)=>`<button class="opt ${o.cls}" data-i="${i}" aria-label="${esc(o.lab)}">${o.h}</button>`).join('');
+  }
+  speak(cur.say,EN());
+}
+function good(){
+  locked=true;yay();if(!miss)firsts++;round++;
+  $('msg').textContent=clean(cur.good);$('msg').className='msg g';speak(cur.good,EN());
+  const st=$('prog').children[round-1];if(st)st.classList.add('on');
+  setTimeout(()=>{if(view==='game')round>=5?finish():next()},2100);
+}
+function bad(b){miss=true;b.classList.add('no');boo();const m=EN()?'Try again!':'Cuba lagi!';$('msg').textContent=m;$('msg').className='msg r';speak(m,EN());setTimeout(()=>b.classList.remove('no'),500)}
+$('opts').addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b||locked)return;const i=+b.dataset.i;ensureAC();
+  if(cur.type==='order'){const x=cur.tiles[i];if(x.k===cur.ans[pos]){tone(660,0,.12);const s=$('slots').children[pos];s.innerHTML=x.h;s.classList.add('f');b.classList.add('used');pos++;if(pos===cur.ans.length)good()}else bad(b);return}
+  if(cur.opts[i].ok){b.classList.add('ok');good()}else bad(b);
+});
+function finish(){
+  best[A.id]=Math.max(best[A.id]||0,firsts);save();$('total').textContent=totalStars();
+  $('bs').innerHTML=Array.from({length:5},(_,i)=>`<svg viewBox="0 0 100 100" style="animation-delay:${i*.15}s;${i<firsts?'':'opacity:.25;filter:grayscale(1)'}"><use href="#i-star"/></svg>`).join('');
+  $('wt').textContent=firsts>=4?(EN()?'Excellent!':'Hebat! Syabas!'):(EN()?'Good job!':'Bagus! Teruskan!');
+  $('wp').textContent=EN()?`${firsts} of 5 correct on the first try.`:`${firsts} daripada 5 betul pada cubaan pertama.`;
+  $('win').classList.add('show');speak($('wt').textContent,EN());
+  [523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.13,.25));confetti();
+}
+let confId=0;
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const c=$('conf'),x=c.getContext('2d'),W=c.width=c.clientWidth,H=c.height=c.clientHeight,cols=['#ef4444','#3b82f6','#facc15','#22c55e','#a855f7','#f97316'];
+  const ps=Array.from({length:130},()=>({x:Math.random()*W,y:-20-Math.random()*H*.5,vy:2+Math.random()*3,vx:-1.5+Math.random()*3,r:Math.random()*6.3,s:6+Math.random()*8,c:pick(cols)}));
+  let f=0,id=++confId;const tick=()=>{if(id!==confId){x.clearRect(0,0,W,H);return}x.clearRect(0,0,W,H);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(++f<200)requestAnimationFrame(tick);else x.clearRect(0,0,W,H)};tick();
+}
+document.addEventListener('click',e=>{
+  const s=e.target.closest('[data-s]');if(s){ensureAC();tone(520,0,.08);subj(s.dataset.s);return}
+  const a=e.target.closest('[data-a]');if(a){ensureAC();tone(620,0,.08);start(a.dataset.a);return}
+  const g=e.target.closest('[data-go]');if(g){stopSpeech();g.dataset.go==='home'?home():subj(S.id)}
+});
+$('say').addEventListener('click',()=>cur&&speak(cur.say,EN()));
+$('again').addEventListener('click',()=>start(A.id));
+$('mute').addEventListener('click',()=>{sound=!sound;$('mute').setAttribute('aria-pressed',sound);if(!sound)stopSpeech()});
+$('langs').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;LANG=b.dataset.g;try{localStorage.setItem('tmc-t1-lang',LANG)}catch(_){}applyLang();
+  if(view==='home')home();else if(view==='subj')subj(S.id);else{subj(S.id);start(A.id)}});
+
+/* ---------- panel tetapan ---------- */
+const modal=$('modal');
+const openSet=()=>{fillDev();$('rate').value=String(SET.rate);$('elOn').checked=!!SET.el.on;$('elKey').value=SET.el.key;$('elModel').value=SET.el.model;
+  if(SET.el.voice&&![...$('elVoice').options].some(o=>o.value===SET.el.voice))$('elVoiceId').value=SET.el.voice;else{$('elVoice').value=SET.el.voice;$('elVoiceId').value=''}
+  modal.classList.add('show');$('stClose').focus()};
+const closeSet=()=>{modal.classList.remove('show');$('gear').focus()};
+$('gear').addEventListener('click',openSet);$('stClose').addEventListener('click',closeSet);
+modal.addEventListener('click',e=>{if(e.target===modal)closeSet()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('show'))closeSet()});
+$('dvMs').addEventListener('change',e=>{SET.dev.ms=e.target.value;saveSet()});
+$('dvEn').addEventListener('change',e=>{SET.dev.en=e.target.value;saveSet()});
+for(const b of modal.querySelectorAll('[data-test]'))b.addEventListener('click',()=>{stopSpeech();const Lg=b.dataset.test;speakDev(U[Lg].st_sample,Lg==='en')});
+$('rate').addEventListener('change',e=>{SET.rate=+e.target.value;saveSet();EL.mem.clear()});
+$('elOn').addEventListener('change',e=>{SET.el.on=e.target.checked;EL.fails=0;saveSet()});
+$('elKey').addEventListener('change',e=>{SET.el.key=e.target.value.trim();EL.fails=0;saveSet()});
+$('elModel').addEventListener('change',e=>{SET.el.model=e.target.value;EL.mem.clear();saveSet()});
+$('elVoice').addEventListener('change',e=>{if(e.target.value){SET.el.voice=e.target.value;$('elVoiceId').value='';SET.el.on=true;$('elOn').checked=true;EL.fails=0;saveSet()}});
+$('elVoiceId').addEventListener('input',e=>{const v=e.target.value.trim();if(v){SET.el.voice=v;SET.el.on=true;$('elOn').checked=true;$('elVoice').value='';EL.fails=0;saveSet()}});
+$('elLoad').addEventListener('click',async()=>{SET.el.key=$('elKey').value.trim();saveSet();if(!SET.el.key){elMsg(t('el_needkey'));return}elMsg(t('el_loading'));
+  try{const r=await fetch('https://api.elevenlabs.io/v2/voices?page_size=100',{headers:{'xi-api-key':SET.el.key}});
+    if(!r.ok){let m='';try{const j=await r.json();m=j.detail&&(j.detail.message||j.detail.status)}catch(e){}throw new Error('HTTP '+r.status+(m?': '+m:''))}
+    const j=await r.json(),g=v=>v.labels&&v.labels.gender,vs=(j.voices||[]).slice().sort((a,b)=>(g(b)==='female')-(g(a)==='female'));
+    $('elVoice').innerHTML=`<option value="">${esc(t('st_pick'))}</option>`+vs.map(v=>`<option value="${esc(v.voice_id)}">${g(v)==='female'?'♀ ':g(v)==='male'?'♂ ':''}${esc(v.name)}</option>`).join('');
+    if(SET.el.voice&&vs.some(v=>v.voice_id===SET.el.voice)){$('elVoice').value=SET.el.voice;$('elVoiceId').value=''}
+    elMsg(fmt('el_loaded',{n:vs.length}))}catch(err){elMsg(fmt('el_err',{m:err.message}))}});
+$('elTest').addEventListener('click',async()=>{SET.el.key=$('elKey').value.trim();saveSet();if(!SET.el.key){elMsg(t('el_needkey'));return}if(!SET.el.voice){elMsg(t('el_needv'));return}
+  stopSpeech();ensureAC();elMsg(t('el_gen'));const my=EL.tok;EL.fails=0;
+  try{const buf=await elBuf(t('st_sample'));if(my===EL.tok)playBuf(buf);elMsg(t('el_ok'))}catch(err){elMsg(fmt('el_err',{m:err.message}))}});
+let preArm=0,preBusy=false;
+$('elPre').addEventListener('click',async()=>{if(preBusy)return;SET.el.key=$('elKey').value.trim();saveSet();if(!SET.el.key){elMsg(t('el_needkey'));return}if(!SET.el.voice){elMsg(t('el_needv'));return}
+  const P=fixedPhrases();
+  if(Date.now()-preArm>10000){preArm=Date.now();elMsg(fmt('el_conf',{n:P.length,c:P.reduce((a,s)=>a+s.length,0).toLocaleString()}));return}
+  preArm=0;preBusy=true;let i=0;
+  try{for(const s of P){i++;elMsg(fmt('el_prog',{i,n:P.length}));await elBlob(s)}elMsg(fmt('el_done',{n:P.length}))}catch(err){elMsg(fmt('el_err',{m:err.message}))}preBusy=false});
+
+/* ---------- PWA ---------- */
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('inst').hidden=false});
+$('inst').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('inst').hidden=true});
+addEventListener('appinstalled',()=>{$('inst').hidden=true});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+
+applyLang();home();
+}
+</script>
+</body>
+</html>

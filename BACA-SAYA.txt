@@ -1,0 +1,47 @@
+TAMAN MAIN CERIA TAHUN 1 (KP2027) — PANDUAN RINGKAS
+===================================================
+
+ISI PAKEJ
+  index.html              permainan
+  manifest.webmanifest    maklumat aplikasi (PWA)
+  sw.js                   simpanan luar talian
+  icon-*.png              ikon aplikasi
+
+1. LAPTOP / PC (paling mudah)
+   Buka index.html dengan Chrome atau Edge. Semua aktiviti dan suara
+   peranti berfungsi. ElevenLabs juga berfungsi jika ada internet.
+   (Mod pasang aplikasi dan luar talian memerlukan langkah 2.)
+
+2. PASANG SEBAGAI APLIKASI (PWA) UNTUK TABLET / TV PINTAR
+   a. Pergi ke https://app.netlify.com/drop
+   b. Seret SELURUH folder taman-main-ceria-t1 ke halaman itu.
+   c. Buka pautan yang diberi (https://....netlify.app) di tablet.
+   d. Android/Chrome: tekan butang kuning "Pasang aplikasi" di atas.
+      iPad/iPhone: Safari → butang Kongsi → "Tambah ke Skrin Utama".
+   e. Buka sekali semasa ada internet. Selepas itu permainan boleh
+      dimainkan tanpa internet.
+
+3. BAHASA BM / EN
+   Butang BM | EN di bahagian atas menukar bahasa paparan.
+   Matematik, Pendidikan Jasmani serta Alam dan Manusia bertukar
+   sepenuhnya (soalan dan suara). Bahasa Melayu, Bahasa Inggeris dan
+   Pendidikan Islam kekal dalam bahasa asal mata pelajaran.
+
+4. TETAPAN SUARA (GURU) — butang gear
+   - Pilih suara peranti untuk BM dan BI, dan kelajuan suara.
+   - ElevenLabs: tampal kunci API → Muat Senarai Suara → pilih suara
+     (atau tampal Voice ID) → pilih model → Uji Suara.
+     Multilingual v2 = paling semula jadi; Flash v2.5 = separuh kredit.
+   - Sediakan Audio Luar Talian: jana semua ayat tetap bagi bahasa
+     yang sedang dipilih (tukar BM/EN dan ulang untuk bahasa lain).
+     Soalan nombor rawak (Matematik) dijana semasa dimainkan dan
+     disimpan, jadi setiap ayat hanya menggunakan kredit sekali.
+   - Jika ElevenLabs gagal 3 kali, permainan terus guna suara peranti.
+   Tetapan, kunci API dan audio disimpan dalam pelayar setiap peranti
+   sahaja. Aplikasi yang dipasang ada storan sendiri, jadi masukkan
+   tetapan sekali lagi di dalam aplikasi itu.
+
+5. KEMAS KINI PERMAINAN
+   Jika index.html ditukar, buka sw.js dan naikkan VERSION
+   (contoh 'tmc-t1-v1' → 'tmc-t1-v2'), kemudian muat naik semula
+   folder ke Netlify.
